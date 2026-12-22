@@ -57,6 +57,8 @@ const tabs = [
   "Penawaran & sampel",
   "Evaluasi",
 ];
+// Fallback for hosts that cannot write files, such as the public demo.
+const BROWSER_KEY = "irispek-state";
 const tabIcons = [
   "overview",
   "buyers",
@@ -90,7 +92,8 @@ export default function Home() {
     [saveFailed, setSaveFailed] = useState(false),
     [savedSnapshot, setSavedSnapshot] = useState<string | null>(null),
     [formError, setFormError] = useState("");
-  const importRef = useRef<HTMLInputElement>(null);
+  const importRef = useRef<HTMLInputElement>(null),
+    browserCopy = useRef<string | null>(null);
   // braces matter: Chrome's scrollTo now returns a Promise, which React would treat as cleanup
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -122,7 +125,19 @@ export default function Home() {
         setEtag(r.headers.get("ETag"));
         return r.json();
       })
-      .then((value) => {
+      .then((stored) => {
+        let value = stored;
+        if (!value)
+          try {
+            browserCopy.current = localStorage.getItem(BROWSER_KEY);
+            value =
+              browserCopy.current &&
+              parseState(JSON.parse(browserCopy.current));
+          } catch {
+            setMessage(
+              "Data di browser ini rusak atau tidak dapat dibaca, jadi data contoh yang dimuat. Menyimpan akan menggantinya.",
+            );
+          }
         if (value) {
           const s = parseState(value);
           setSavedSnapshot(JSON.stringify(s));
@@ -240,6 +255,25 @@ export default function Home() {
       "Kebutuhan diperbarui. Penawaran lama dibatalkan karena hasil solver berubah.",
     );
   }
+  function saveInBrowser(text: string, serverError: string) {
+    let current: string | null;
+    try {
+      current = localStorage.getItem(BROWSER_KEY);
+      if (current === browserCopy.current)
+        localStorage.setItem(BROWSER_KEY, text);
+    } catch {
+      throw Error(serverError);
+    }
+    if (current !== browserCopy.current)
+      throw Error(
+        "Data berubah di tab lain. Ekspor cadangan perubahan Anda, lalu muat ulang halaman.",
+      );
+    browserCopy.current = text;
+    setSavedSnapshot(text);
+    setMessage(
+      "Tersimpan di browser ini saja, karena server demo tidak menyimpan data. Gunakan Ekspor JSON untuk cadangan atau pindah perangkat.",
+    );
+  }
   async function save() {
     if (!etag || saving) return;
     setSaving(true);
@@ -253,6 +287,10 @@ export default function Home() {
         body: sent,
       });
       const data = await r.json();
+      if (r.status === 503) {
+        saveInBrowser(sent, data.error);
+        return;
+      }
       if (!r.ok) throw Error(data.error);
       setEtag(r.headers.get("ETag"));
       setSavedSnapshot(sent);

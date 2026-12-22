@@ -13,7 +13,7 @@ Simulasi pengadaan bersama untuk UMKM: mencari irisan spesifikasi dari beberapa 
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-61%20uji-6e9f18?logo=vitest&logoColor=white)
-![Playwright](https://img.shields.io/badge/Playwright-11%20e2e-2ead33?logo=playwright&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-12%20e2e-2ead33?logo=playwright&logoColor=white)
 ![Penyimpanan](https://img.shields.io/badge/penyimpanan-berkas%20lokal-0145d2)
 
 </div>
@@ -65,7 +65,7 @@ Yang perlu diketahui sebelum mencoba:
 
 - Seluruh data bersifat sintetis. Tidak ada transaksi, produsen, atau pembeli nyata.
 - Skenario, pembentukan kelompok, penawaran, dan evaluasi dihitung di browser, jadi bisa dicoba tanpa menyimpan.
-- **Simpan perubahan tidak didukung di Vercel.** Aplikasi menyimpan ke berkas lokal, sedangkan [filesystem Vercel Functions hanya-baca](https://vercel.com/docs/functions/runtimes#file-system-support) kecuali `/tmp`. Aplikasi menampilkan **Gagal disimpan** beserta alasannya, dan perubahan tetap ada di tab. Gunakan ekspor/impor JSON untuk menyimpan hasil, atau jalankan secara lokal.
+- **Simpan perubahan di demo tersimpan di browser Anda** (`localStorage`), karena [filesystem Vercel Functions hanya-baca](https://vercel.com/docs/functions/runtimes#file-system-support) kecuali `/tmp`. Data tidak terkirim ke pengunjung atau perangkat lain, dan hilang bila data situs dihapus. Gunakan ekspor/impor JSON untuk cadangan. Saat dijalankan lokal, data tetap disimpan ke `data/state.json`.
 
 ### Deploy ke Vercel
 
@@ -89,7 +89,7 @@ npm run dev        # http://127.0.0.1:3000
 | ------------------- | ------------------------------------------------------------ |
 | `npm test`          | Vitest: invariant solver, validasi, API, skenario S1–S6      |
 | `npm run typecheck` | TypeScript                                                   |
-| `npm run test:e2e`  | 11 tes interaksi Chrome desktop/mobile (butuh Google Chrome) |
+| `npm run test:e2e`  | 12 tes interaksi Chrome desktop/mobile (butuh Google Chrome) |
 | `npm run build`     | Build produksi                                               |
 | `npm start`         | Server produksi setelah build                                |
 | `npm run format`    | Prettier                                                     |
@@ -203,7 +203,7 @@ Batas yang masih disengaja: data sintetis, satu proses lokal, maksimum 10 pembel
 ### Hasil pemeriksaan terakhir
 
 - **61 tes unit/API lulus**, termasuk 100 variasi deterministik pada tes invariant solver dan 1.000 kelompok acak deterministik pada tes properti irisan.
-- **11 tes E2E Chrome lulus pada build produksi**, mencakup desktop dan viewport seluler 390 px dan 320 px.
+- **12 tes E2E Chrome lulus pada build produksi**, mencakup desktop dan viewport seluler 390 px dan 320 px.
 - Build produksi menyelesaikan kompilasi dan pemeriksaan TypeScript.
 - `npm audit`: **0 kerentanan terlapor** pada dependency tree saat audit.
 - Screenshot pemeriksaan tersedia setelah `npm run test:e2e` di `test-results/desktop-overview.png` dan `test-results/mobile-overview.png` (artefak lokal yang diabaikan Git).

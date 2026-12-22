@@ -260,3 +260,37 @@ test("numbers settle on the solver result, at once with reduced motion", async (
   await page.locator(".shell").waitFor();
   expect(await saving.textContent()).toMatch(/12\.635\.313/);
 });
+test("read-only host saves in the browser and still guards stale tabs", async ({
+  page,
+  context,
+}) => {
+  await context.route("**/api/state", (route) =>
+    route.request().method() === "PUT"
+      ? route.fulfill({ status: 503, json: { error: "read-only" } })
+      : route.fulfill({ json: null, headers: { ETag: '"empty"' } }),
+  );
+  await page.goto("/app");
+  const stale = await context.newPage();
+  await stale.goto("/app");
+  await expect(stale.locator(".stat-grid")).toBeVisible();
+  const scenario = page.getByLabel("Skenario", { exact: true });
+  await scenario.selectOption("S1");
+  await page.getByRole("button", { name: "Simpan perubahan" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Tersimpan di browser ini",
+  );
+  await expect(page.locator(".save-state")).toHaveText("✓ Tersimpan");
+  await page.reload();
+  await expect(scenario).toHaveValue("S1");
+  await expect(page.locator(".save-state")).toHaveText("✓ Tersimpan");
+  await stale.getByLabel("Skenario", { exact: true }).selectOption("S2");
+  await stale.getByRole("button", { name: "Simpan perubahan" }).click();
+  await expect(stale.getByRole("status")).toContainText(
+    "Data berubah di tab lain",
+  );
+  await expect(stale.locator(".save-state")).toHaveText("✕ Gagal disimpan");
+  await page.evaluate(() => localStorage.setItem("irispek-state", "rusak"));
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText("browser ini rusak");
+  await expect(scenario).toHaveValue("S0");
+});
