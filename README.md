@@ -12,7 +12,7 @@ Simulasi pengadaan bersama untuk UMKM: mencari irisan spesifikasi dari beberapa 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-50%20uji-6e9f18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-59%20uji-6e9f18?logo=vitest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-9%20e2e-2ead33?logo=playwright&logoColor=white)
 ![Penyimpanan](https://img.shields.io/badge/penyimpanan-berkas%20lokal-0145d2)
 
@@ -53,6 +53,25 @@ Stack: Next.js (App Router, webpack), React, TypeScript, Tailwind CSS 4 (hanya `
 
 ![Evaluasi](docs/screenshots/05-evaluasi.png)
 
+## Demo
+
+Demo publik: [irispek.vercel.app](https://irispek.vercel.app) (profil) dan [irispek.vercel.app/app](https://irispek.vercel.app/app) (aplikasi).
+
+Yang perlu diketahui sebelum mencoba:
+
+- Seluruh data bersifat sintetis. Tidak ada transaksi, produsen, atau pembeli nyata.
+- Skenario, pembentukan kelompok, penawaran, dan evaluasi dihitung di browser, jadi bisa dicoba tanpa menyimpan.
+- **Simpan perubahan tidak didukung di Vercel.** Aplikasi menyimpan ke berkas lokal, sedangkan [filesystem Vercel Functions hanya-baca](https://vercel.com/docs/functions/runtimes#file-system-support) kecuali `/tmp`. Gunakan ekspor/impor JSON untuk menyimpan hasil, atau jalankan secara lokal.
+
+### Deploy ke Vercel
+
+1. Push repo ke GitHub, lalu impor di [vercel.com/new](https://vercel.com/new).
+2. Pilih preset **Next.js** dan biarkan root directory serta perintah build bawaan (`npm run build`). Repo ini tidak membutuhkan `vercel.json` atau environment variable.
+3. Pilih Node.js 22 atau lebih baru di pengaturan proyek, lalu deploy.
+4. Buka `/` dan `/app`, lalu coba skenario S1 dan S2.
+
+Jangan arahkan `BATASBELI_STATE_FILE` ke `/tmp` pada demo publik. Berkas di sana hilang saat instance berhenti, dan karena aplikasi tidak memiliki autentikasi, data yang disimpan satu pengunjung dapat terbaca pengunjung lain di instance yang sama.
+
 ## Menjalankan
 
 Butuh Node.js 22+ dan npm.
@@ -92,7 +111,7 @@ Tes browser membangun produksi lalu menjalankan server terisolasi di port 3187 d
 - `src/app/api/state/route.ts`: validasi JSON, origin, batas stream 200 KB, dan konflik versi.
 - `src/components/Modal.tsx`: dialog native dengan fokus keyboard, Escape, dan pengembalian fokus.
 - `tests/audit.test.ts`, `tests/api.test.ts`, `e2e/app.spec.ts`: regresi audit dan alur browser.
-- `tests/solver.test.ts`: unit test, kasus regresi, dan 100 variasi acak deterministik.
+- `tests/solver.test.ts`: unit test, kasus regresi, kasus tepi irisan/MOQ, dan variasi acak deterministik.
 
 Satu kategori: kemasan kertas dengan panjang, lebar, bahan, dan jumlah warna cetak. MOQ dan biaya setup berlaku per varian; dalam simulasi ini semua varian memiliki MOQ/setup sama. Alokasi dan spesifikasi disimpan di snapshot rencana penawaran. Status kelompok direpresentasikan oleh penawaran: ditawarkan, ditolak, disetujui. Kelompok yang baru disarankan belum merupakan komitmen pembelian.
 
@@ -177,7 +196,7 @@ Batas yang masih disengaja: data sintetis, satu proses lokal, maksimum 10 pembel
 
 ### Hasil pemeriksaan terakhir
 
-- **50 tes unit/API lulus**, termasuk 100 variasi deterministik pada tes invariant solver.
+- **59 tes unit/API lulus**, termasuk 100 variasi deterministik pada tes invariant solver dan 1.000 kelompok acak deterministik pada tes properti irisan.
 - **9 tes E2E Chrome lulus pada build produksi**, mencakup desktop dan viewport seluler 390 px.
 - Build produksi menyelesaikan kompilasi dan pemeriksaan TypeScript.
 - `npm audit`: **0 kerentanan terlapor** pada dependency tree saat audit.
