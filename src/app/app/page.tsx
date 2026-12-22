@@ -77,6 +77,7 @@ export default function Home() {
     [editing, setEditing] = useState<Buyer | null>(null),
     [quotes, setQuotes] = useState<Quote[]>([]),
     [message, setMessage] = useState(""),
+    [pinned, setPinned] = useState(false),
     [loaded, setLoaded] = useState(false),
     [mode, setMode] = useState("auto"),
     [sampleHistory, setSampleHistory] = useState<Sample[]>([]);
@@ -98,6 +99,16 @@ export default function Home() {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [tab]);
+  function notify(text: string, fromSave = false) {
+    setMessage(text);
+    setPinned(fromSave);
+  }
+  // A successful save also shows in the header, so its pinned note can leave.
+  useEffect(() => {
+    if (!message || !pinned || saveFailed) return;
+    const timer = setTimeout(() => setMessage(""), 10000);
+    return () => clearTimeout(timer);
+  }, [message, pinned, saveFailed]);
   function showSuggestions() {
     setMode("auto");
     setTab(2);
@@ -134,7 +145,7 @@ export default function Home() {
               browserCopy.current &&
               parseState(JSON.parse(browserCopy.current));
           } catch {
-            setMessage(
+            notify(
               "Data di browser ini rusak atau tidak dapat dibaca, jadi data contoh yang dimuat. Menyimpan akan menggantinya.",
             );
           }
@@ -162,7 +173,7 @@ export default function Home() {
       .catch((error) => {
         if (error.name !== "AbortError") {
           setEtag(null);
-          setMessage(
+          notify(
             "Data tersimpan gagal dimuat. Penyimpanan dikunci untuk melindungi file asli. Ekspor cadangan tersedia; periksa data/state.json lalu muat ulang.",
           );
         }
@@ -220,9 +231,7 @@ export default function Home() {
     setSelected(s.buyers.map((b) => b.id));
     setQuotes([]);
     setSampleHistory([]);
-    setMessage(
-      "Skenario dimuat. Klik Simpan untuk menyimpannya ke JSON lokal.",
-    );
+    notify("Skenario dimuat. Klik Simpan untuk menyimpannya ke JSON lokal.");
     if (id === "S4") {
       const p = solveGroup(s.buyers, producer, s.config).plan!;
       setQuotes([
@@ -251,7 +260,7 @@ export default function Home() {
   function changeBuyers(next: Buyer[]) {
     setBuyers(next);
     invalidateQuotes();
-    setMessage(
+    notify(
       "Kebutuhan diperbarui. Penawaran lama dibatalkan karena hasil solver berubah.",
     );
   }
@@ -270,8 +279,9 @@ export default function Home() {
       );
     browserCopy.current = text;
     setSavedSnapshot(text);
-    setMessage(
+    notify(
       "Tersimpan di browser ini saja, karena server demo tidak menyimpan data. Gunakan Ekspor JSON untuk cadangan atau pindah perangkat.",
+      true,
     );
   }
   async function save() {
@@ -294,10 +304,10 @@ export default function Home() {
       if (!r.ok) throw Error(data.error);
       setEtag(r.headers.get("ETag"));
       setSavedSnapshot(sent);
-      setMessage("Semua perubahan tersimpan.");
+      notify("Semua perubahan tersimpan.", true);
     } catch (e) {
       setSaveFailed(true);
-      setMessage(e instanceof Error ? e.message : "Gagal menyimpan.");
+      notify(e instanceof Error ? e.message : "Gagal menyimpan.", true);
     } finally {
       setSaving(false);
     }
@@ -325,11 +335,11 @@ export default function Home() {
       setSampleHistory(s.sampleHistory);
       setActive(s.active);
       setSelected(s.buyers.map((b) => b.id));
-      setMessage(
+      notify(
         "Cadangan dimuat dan divalidasi. Klik Simpan perubahan untuk menyimpannya.",
       );
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Cadangan gagal dimuat.");
+      notify(e instanceof Error ? e.message : "Cadangan gagal dimuat.");
     }
   }
   function exportCosts() {
@@ -394,7 +404,7 @@ export default function Home() {
     setSampleHistory((h) => [...h, ...result.archived]);
     setQuotes(result.quotes);
     setTab(3);
-    setMessage(
+    notify(
       "Penawaran simulasi dibuat. Penawaran lama dengan anggota yang sama diarsipkan. Semua anggota harus menyetujui sampel baru.",
     );
   }
@@ -418,7 +428,7 @@ export default function Home() {
         ),
       );
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Respons gagal dicatat.");
+      notify(e instanceof Error ? e.message : "Respons gagal dicatat.");
     }
   }
   function revise() {
@@ -426,7 +436,7 @@ export default function Home() {
     const b = buyers.find((b) => b.id === reject.id)!;
     const value = rejectAttr === "bahan" ? revision : Number(revision);
     if (!producer.catalog[rejectAttr].includes(value)) {
-      setMessage("Pilih nilai yang tersedia dalam katalog.");
+      notify("Pilih nilai yang tersedia dalam katalog.");
       return;
     }
     const bound: Bound = {
@@ -451,7 +461,7 @@ export default function Home() {
     setSampleHistory((h) => [...h, ...archived]);
     setBuyers(reviseAfterRejection(buyers, reject.id, rejectAttr, bound, true));
     setQuotes([]);
-    setMessage(
+    notify(
       "Batas diperbarui dengan persetujuan pembeli. Penolakan diarsipkan dan kelompok dihitung ulang.",
     );
     setReject(null);
@@ -495,7 +505,12 @@ export default function Home() {
             <b>{money(p.effective)}</b>
           </span>
         </div>
-        <div className="table-wrap">
+        <div
+          className="table-wrap"
+          role="region"
+          tabIndex={0}
+          aria-label={`Rincian biaya kelompok ${i + 1}`}
+        >
           <table>
             <thead>
               <tr>
@@ -603,6 +618,7 @@ export default function Home() {
               aria-label={t}
               aria-current={tab === i ? "page" : undefined}
               title={t}
+              data-count={i === 1 ? buyers.length : undefined}
               className={tab === i ? "active" : ""}
               key={t}
               onClick={() => setTab(i)}
@@ -612,7 +628,6 @@ export default function Home() {
               <span className="mobile-nav-label">
                 {["Ringkasan", "Pembeli", "Kelompok", "Sampel", "Evaluasi"][i]}
               </span>
-              {i === 1 && <em aria-hidden="true">{buyers.length}</em>}
             </button>
           ))}
         </nav>
@@ -683,7 +698,10 @@ export default function Home() {
             </p>
           </div>
           {message && (
-            <div role="status" className="notice toast">
+            <div
+              role="status"
+              className={"notice toast " + (pinned ? "pinned" : "")}
+            >
               {message}
               <button aria-label="Tutup pesan" onClick={() => setMessage("")}>
                 ×
@@ -825,7 +843,12 @@ export default function Home() {
                     Klik ubah untuk menyusun batas kebutuhan
                   </span>
                 </div>
-                <div className="card table-wrap">
+                <div
+                  className="card table-wrap"
+                  role="region"
+                  tabIndex={0}
+                  aria-label="Daftar pembeli"
+                >
                   <table>
                     <thead>
                       <tr>
@@ -834,7 +857,9 @@ export default function Home() {
                         <th>Kebutuhan</th>
                         <th>Tenggat</th>
                         <th>Batas utama</th>
-                        <th />
+                        <th>
+                          <span className="sr-only">Aksi</span>
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -880,6 +905,7 @@ export default function Home() {
             )}
             {tab === 2 && (
               <>
+                <h2 className="sr-only">Kelompok</h2>
                 <div className="row section-title">
                   <div className="segmented" data-mode={mode}>
                     <button
@@ -1065,11 +1091,11 @@ export default function Home() {
                     </label>
                   </div>
                   <p>
-                    MOQ {producer.moq} unit per varian · setup{" "}
+                    MOQ {num(producer.moq)} unit per varian · setup{" "}
                     {money(producer.setup)} · lead time {producer.leadDays}{" "}
                     hari. Bahan premium menambah Rp1.800/unit. Harga dasar:{" "}
                     {producer.tiers
-                      .map((t) => `${t.min}+ unit: ${money(t.price)}`)
+                      .map((t) => `${num(t.min)}+ unit: ${money(t.price)}`)
                       .join(" · ")}
                     .
                   </p>
@@ -1078,6 +1104,7 @@ export default function Home() {
             )}
             {tab === 3 && (
               <>
+                <h2 className="sr-only">Penawaran</h2>
                 <div className="stat-grid">
                   <Stat
                     label="Penerimaan sampel"
@@ -1243,7 +1270,12 @@ export default function Home() {
                       </div>
                     ))}
                   </div>
-                  <div className="table-wrap">
+                  <div
+                    className="table-wrap"
+                    role="region"
+                    tabIndex={0}
+                    aria-label="Perbandingan tiga cara membeli"
+                  >
                     <table>
                       <thead>
                         <tr>
@@ -1883,7 +1915,12 @@ function ScenarioTable() {
     [],
   );
   return (
-    <div className="table-wrap">
+    <div
+      className="table-wrap"
+      role="region"
+      tabIndex={0}
+      aria-label="Hasil seluruh skenario"
+    >
       <table>
         <thead>
           <tr>

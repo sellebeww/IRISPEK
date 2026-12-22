@@ -169,7 +169,7 @@ small {
 .nav-label {
   font-size: 11px;
   letter-spacing: 1.8px;
-  color: #939aab;
+  color: var(--muted);
   margin: 0 12px 12px;
 }
 nav {
@@ -178,7 +178,7 @@ nav {
 }
 nav button {
   background: transparent;
-  color: #666e82;
+  color: var(--muted);
   text-align: left;
   padding: 13px 16px;
   font-size: 13px;
@@ -195,9 +195,9 @@ nav button.active {
   background: #e8effd;
   color: var(--brand);
 }
-nav em {
+nav button[data-count]::after {
+  content: attr(data-count) / "";
   font-size: 11px;
-  font-style: normal;
   margin-left: auto;
   background: #ffe8d2;
   color: #a24f00;
@@ -254,7 +254,7 @@ nav em {
   align-items: center;
   justify-content: space-between;
   font-size: 13px;
-  color: #838b9d;
+  color: var(--muted);
 }
 .shell header span {
   margin: 0 12px;
@@ -292,7 +292,7 @@ nav em {
   margin-bottom: 28px;
 }
 .date {
-  color: #868ea0;
+  color: var(--muted);
   font-size: 13px;
 }
 .scenario-bar {
@@ -469,7 +469,7 @@ nav em {
 }
 .stat span {
   font-size: 11px;
-  color: #838b9d;
+  color: var(--muted);
 }
 .stat.accent {
   border-color: #a6e3d0;
@@ -568,7 +568,7 @@ table {
 }
 th {
   font-weight: 500;
-  color: #8890a2;
+  color: var(--muted);
   font-size: 11px;
   background: #f5f6f9;
   padding: 12px 13px;
@@ -608,7 +608,7 @@ tbody tr:last-child td {
 details {
   margin-top: 12px;
   font-size: 13px;
-  color: #7a8296;
+  color: var(--muted);
 }
 summary {
   cursor: pointer;
@@ -630,7 +630,7 @@ details p {
 .notice > button {
   float: right;
   background: none;
-  color: #5c6375;
+  color: var(--muted);
   padding: 0 8px;
 }
 .segmented {
@@ -641,7 +641,7 @@ details p {
 }
 .segmented button {
   background: none;
-  color: #798296;
+  color: var(--muted);
   font-size: 13px;
   padding: 9px 18px;
 }
@@ -652,7 +652,7 @@ details p {
 }
 .muted {
   font-size: 13px;
-  color: #828a9c;
+  color: var(--muted);
 }
 .checks {
   display: flex;
@@ -678,7 +678,7 @@ details p {
   width: 100px;
 }
 .overlap small {
-  color: #7d8598;
+  color: var(--muted);
   margin-left: auto;
 }
 .chips {
@@ -697,7 +697,7 @@ details p {
 }
 .no-match {
   background: #edeef1;
-  color: #a7acb9;
+  color: var(--muted);
   text-decoration: line-through;
 }
 .error {
@@ -797,7 +797,7 @@ input[type="checkbox"] {
   padding: 8px;
   border-radius: 7px;
   margin-right: 10px;
-  color: #717a90;
+  color: var(--muted);
   font-size: 11px;
 }
 .empty {
@@ -821,11 +821,11 @@ input[type="checkbox"] {
 }
 .sample-row small {
   display: block;
-  color: #81899c;
+  color: var(--muted);
   margin-top: 5px;
 }
 .red {
-  color: #b76440;
+  color: #9b4a25;
   background: #fff1e8;
   border-color: #f1dbce;
 }
@@ -878,11 +878,11 @@ legend {
   border-top: 1px solid var(--line);
   font-size: 13px;
   font-weight: 600;
-  color: #7f889b;
+  color: var(--muted);
 }
 .shell footer span {
   font-weight: 400;
-  color: #979eae;
+  color: var(--muted);
   font-size: 12px;
 }
 .shell footer small {
@@ -957,7 +957,7 @@ legend {
     font-size: 0;
     justify-content: center;
   }
-  nav em {
+  nav button[data-count]::after {
     display: none;
   }
   .shell main {
@@ -1416,13 +1416,50 @@ b .count {
 .stat strong {
   font-weight: 700;
 }
-/* Sticky so a save from the pinned header is always answered on screen. */
 .toast {
+  animation: rise 0.35s var(--ease) backwards;
+}
+/* A save starts in the pinned header, so its answer must stay on screen too. */
+.toast.pinned {
   position: sticky;
   top: 92px;
   z-index: 15;
   box-shadow: 0 8px 24px #0e1a3f1f;
-  animation: rise 0.35s var(--ease) backwards;
+}
+.notice:has(> button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.notice > button {
+  flex-shrink: 0;
+  min-width: 40px;
+  min-height: 40px;
+  margin: -8px -8px -8px 0;
+}
+/* Edge shadows show that a table continues sideways. */
+.table-wrap {
+  position: relative;
+  background:
+    linear-gradient(90deg, #fff 40%, #fff0) 0 / 40px 100% no-repeat local,
+    linear-gradient(270deg, #fff 40%, #fff0) 100% / 40px 100% no-repeat local,
+    linear-gradient(90deg, #0e1a3f26, #0e1a3f00) 0 / 14px 100% no-repeat,
+    linear-gradient(270deg, #0e1a3f26, #0e1a3f00) 100% / 14px 100% no-repeat
+      #fff;
+}
+.table-wrap:focus-visible {
+  outline: 3px solid #8fb0f5;
+  outline-offset: 2px;
+}
+.card > .row + p {
+  margin-top: 10px;
+}
+.empty > p {
+  margin-top: 8px;
+}
+.modal > p.muted {
+  margin-bottom: 16px;
 }
 .card > p:not(:last-child),
 .error > p {
@@ -1594,7 +1631,7 @@ tbody tr:hover {
     transform 0.3s var(--ease);
 }
 .no-match {
-  color: #6f7688;
+  color: var(--muted);
   transform: scale(0.94);
 }
 summary {
@@ -1642,7 +1679,7 @@ details[open] > :not(summary) {
   .shell main {
     margin-left: 232px;
   }
-  .shell nav em {
+  .shell nav button[data-count]::after {
     display: none;
   }
 }
@@ -1682,7 +1719,7 @@ details[open] > :not(summary) {
   .shell nav button {
     padding: 9px 2px;
   }
-  .toast {
+  .toast.pinned {
     top: 84px;
   }
   .shell .about-link {

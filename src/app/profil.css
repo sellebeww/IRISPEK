@@ -5,7 +5,7 @@ html:has(.pf) {
 }
 .pf {
   --gutter: clamp(16px, 5vw, 72px);
-  --orange-ink: #c25700;
+  --orange-ink: #b34f00;
   background: #fff;
   color: var(--ink);
   font-size: 16px;
