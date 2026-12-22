@@ -8,6 +8,7 @@
 
 Simulasi pengadaan bersama untuk UMKM: mencari irisan spesifikasi dari beberapa usaha, memesannya sekali, dan memastikan setiap anggota memenuhi seluruh batasnya tanpa membayar lebih mahal daripada memesan sendiri.
 
+[![CI](https://github.com/sellebeww/IRISPEK/actions/workflows/ci.yml/badge.svg)](https://github.com/sellebeww/IRISPEK/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
