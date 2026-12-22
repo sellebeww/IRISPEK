@@ -13,7 +13,7 @@ Simulasi pengadaan bersama untuk UMKM: mencari irisan spesifikasi dari beberapa 
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-59%20uji-6e9f18?logo=vitest&logoColor=white)
-![Playwright](https://img.shields.io/badge/Playwright-9%20e2e-2ead33?logo=playwright&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-11%20e2e-2ead33?logo=playwright&logoColor=white)
 ![Penyimpanan](https://img.shields.io/badge/penyimpanan-berkas%20lokal-0145d2)
 
 </div>
@@ -33,23 +33,27 @@ Stack: Next.js (App Router, webpack), React, TypeScript, Tailwind CSS 4 (hanya `
 
 ## Fitur utama
 
-**Ringkasan** — penghematan efektif, total biaya, dan kelompok yang direkomendasikan solver.
+**Profil**: masalah MOQ, simulator irisan interaktif, dan perbandingan biaya per skenario.
+
+![Profil](docs/screenshots/00-profil.png)
+
+**Ringkasan**: penghematan efektif, total biaya, dan kelompok yang direkomendasikan solver.
 
 ![Ringkasan](docs/screenshots/01-ringkasan.png)
 
-**Pembeli & kebutuhan** — batas spesifikasi tiap pembeli sebagai batas penerimaan.
+**Pembeli & kebutuhan**: batas spesifikasi tiap pembeli sebagai batas penerimaan.
 
 ![Pembeli dan kebutuhan](docs/screenshots/02-pembeli-kebutuhan.png)
 
-**Pembentukan kelompok** — peta irisan spesifikasi; nilai katalog yang melanggar batas anggota dicoret (skenario S2: bahan bertabrakan).
+**Pembentukan kelompok**: peta irisan spesifikasi; nilai katalog yang melanggar batas anggota dicoret (skenario S2: bahan bertabrakan).
 
 ![Pembentukan kelompok](docs/screenshots/03-kelompok-konflik.png)
 
-**Penawaran & sampel** — penawaran dengan snapshot biaya; seluruh anggota harus menerima sampel (skenario S4).
+**Penawaran & sampel**: penawaran dengan snapshot biaya; seluruh anggota harus menerima sampel (skenario S4).
 
 ![Penawaran dan sampel](docs/screenshots/04-penawaran-sampel.png)
 
-**Evaluasi** — IRISPEK dibandingkan dengan pesan sendiri dan spesifikasi mayoritas.
+**Evaluasi**: IRISPEK dibandingkan dengan pesan sendiri dan spesifikasi mayoritas.
 
 ![Evaluasi](docs/screenshots/05-evaluasi.png)
 
@@ -81,14 +85,14 @@ npm install
 npm run dev        # http://127.0.0.1:3000
 ```
 
-| Perintah            | Fungsi                                                      |
-| ------------------- | ----------------------------------------------------------- |
-| `npm test`          | Vitest: invariant solver, validasi, API, skenario S1–S6     |
-| `npm run typecheck` | TypeScript                                                  |
-| `npm run test:e2e`  | 9 tes interaksi Chrome desktop/mobile (butuh Google Chrome) |
-| `npm run build`     | Build produksi                                              |
-| `npm start`         | Server produksi setelah build                               |
-| `npm run format`    | Prettier                                                    |
+| Perintah            | Fungsi                                                       |
+| ------------------- | ------------------------------------------------------------ |
+| `npm test`          | Vitest: invariant solver, validasi, API, skenario S1–S6      |
+| `npm run typecheck` | TypeScript                                                   |
+| `npm run test:e2e`  | 11 tes interaksi Chrome desktop/mobile (butuh Google Chrome) |
+| `npm run build`     | Build produksi                                               |
+| `npm start`         | Server produksi setelah build                                |
+| `npm run format`    | Prettier                                                     |
 
 ## Penyimpanan data
 
@@ -109,6 +113,8 @@ Tes browser membangun produksi lalu menjalankan server terisolasi di port 3187 d
 - `src/domain/validation.ts`, `state.ts`, `workflow.ts`: validasi bersama UI/API, integritas penawaran, transisi respons sampel.
 - `src/server/storage.ts`: antrean penulisan, ETag, atomic rename, dan perlindungan file rusak.
 - `src/app/api/state/route.ts`: validasi JSON, origin, batas stream 200 KB, dan konflik versi.
+- `src/app/IntersectionLab.tsx`: simulator irisan interaktif di halaman profil, memakai `intersection` dari solver.
+- `src/components/CountUp.tsx`: angka berhitung; nilai akhir tetap dirender server dan animasi mati pada `prefers-reduced-motion`.
 - `src/components/Modal.tsx`: dialog native dengan fokus keyboard, Escape, dan pengembalian fokus.
 - `tests/audit.test.ts`, `tests/api.test.ts`, `e2e/app.spec.ts`: regresi audit dan alur browser.
 - `tests/solver.test.ts`: unit test, kasus regresi, kasus tepi irisan/MOQ, dan variasi acak deterministik.
@@ -197,7 +203,7 @@ Batas yang masih disengaja: data sintetis, satu proses lokal, maksimum 10 pembel
 ### Hasil pemeriksaan terakhir
 
 - **59 tes unit/API lulus**, termasuk 100 variasi deterministik pada tes invariant solver dan 1.000 kelompok acak deterministik pada tes properti irisan.
-- **9 tes E2E Chrome lulus pada build produksi**, mencakup desktop dan viewport seluler 390 px.
+- **11 tes E2E Chrome lulus pada build produksi**, mencakup desktop dan viewport seluler 390 px dan 320 px.
 - Build produksi menyelesaikan kompilasi dan pemeriksaan TypeScript.
 - `npm audit`: **0 kerentanan terlapor** pada dependency tree saat audit.
 - Screenshot pemeriksaan tersedia setelah `npm run test:e2e` di `test-results/desktop-overview.png` dan `test-results/mobile-overview.png` (artefak lokal yang diabaikan Git).
