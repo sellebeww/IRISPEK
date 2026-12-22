@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { parseState } from "@/domain/state";
 import { ConflictError, stateStore } from "@/server/storage";
 export const runtime = "nodejs";
+// Vercel reports its read-only filesystem as ENOENT or EROFS, depending on the call.
+const UNWRITABLE = ["EROFS", "EACCES", "EPERM", "ENOENT"];
 export async function GET() {
   try {
     const { state, etag } = await stateStore.read();
@@ -36,7 +38,8 @@ export async function PUT(request: Request) {
       { error: "Gunakan application/json." },
       { status: 415 },
     );
-  const expected = request.headers.get("if-match");
+  // A compressing proxy weakens the ETag to W/"..."; the revision is unchanged.
+  const expected = request.headers.get("if-match")?.replace(/^W\//, "");
   if (!expected)
     return NextResponse.json(
       { error: "Versi data diperlukan. Muat data sebelum menyimpan." },
@@ -86,6 +89,15 @@ export async function PUT(request: Request) {
   } catch (e) {
     if (e instanceof ConflictError)
       return NextResponse.json({ error: e.message }, { status: 409 });
+    console.error("Gagal menulis state:", e);
+    if (UNWRITABLE.includes((e as NodeJS.ErrnoException)?.code ?? ""))
+      return NextResponse.json(
+        {
+          error:
+            "Belum tersimpan: server ini tidak mengizinkan penulisan berkas, seperti pada demo publik. Perubahan masih ada di tab ini. Klik Ekspor JSON untuk menyimpannya, lalu Impor JSON untuk melanjutkan.",
+        },
+        { status: 503 },
+      );
     return NextResponse.json(
       { error: "Penyimpanan gagal. Data sebelumnya tetap dipertahankan." },
       { status: 500 },

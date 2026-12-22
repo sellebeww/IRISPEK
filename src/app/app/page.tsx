@@ -87,6 +87,7 @@ export default function Home() {
     [consent, setConsent] = useState(false);
   const [etag, setEtag] = useState<string | null>(null),
     [saving, setSaving] = useState(false),
+    [saveFailed, setSaveFailed] = useState(false),
     [savedSnapshot, setSavedSnapshot] = useState<string | null>(null),
     [formError, setFormError] = useState("");
   const importRef = useRef<HTMLInputElement>(null);
@@ -242,6 +243,7 @@ export default function Home() {
   async function save() {
     if (!etag || saving) return;
     setSaving(true);
+    setSaveFailed(false);
     const sent = snapshot;
     try {
       parseState(currentState);
@@ -256,6 +258,7 @@ export default function Home() {
       setSavedSnapshot(sent);
       setMessage("Semua perubahan tersimpan.");
     } catch (e) {
+      setSaveFailed(true);
       setMessage(e instanceof Error ? e.message : "Gagal menyimpan.");
     } finally {
       setSaving(false);
@@ -596,11 +599,18 @@ export default function Home() {
           </div>
           <div className="row">
             <span className="simulation">● Mode simulasi</span>
-            <span className={"save-state " + (dirty ? "unsaved" : "")}>
+            <span
+              className={
+                "save-state " +
+                (dirty ? (saveFailed ? "failed" : "unsaved") : "")
+              }
+            >
               {saving
                 ? "Menyimpan…"
                 : dirty
-                  ? "● Belum disimpan"
+                  ? saveFailed
+                    ? "✕ Gagal disimpan"
+                    : "● Belum disimpan"
                   : "✓ Tersimpan"}
             </span>
             <button

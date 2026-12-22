@@ -77,7 +77,23 @@ describe("state API", () => {
     expect((await PUT(request(s))).status).toBe(400);
     expect(stateStore.write).not.toHaveBeenCalled();
   });
+  it("accepts a revision weakened by a compressing proxy", async () => {
+    vi.mocked(stateStore.write).mockResolvedValue({ etag: '"new"' });
+    const r = await PUT(request(valid(), { "If-Match": 'W/"empty"' }));
+    expect(r.status).toBe(200);
+    expect(vi.mocked(stateStore.write).mock.calls[0][1]).toBe('"empty"');
+  });
+  it("explains a read-only host instead of a generic failure", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(stateStore.write).mockRejectedValue(
+      Object.assign(Error("read-only"), { code: "EROFS" }),
+    );
+    const r = await PUT(request());
+    expect(r.status).toBe(503);
+    expect((await r.json()).error).toContain("Ekspor JSON");
+  });
   it("conflicts and disk errors are distinct", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(stateStore.write)
       .mockRejectedValueOnce(new ConflictError("stale"))
       .mockRejectedValueOnce(Error("disk"));
