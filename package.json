@@ -2,6 +2,8 @@
   "name": "irispek",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "author": "Vassel Goleyu",
   "scripts": {
     "dev": "next dev --webpack --hostname 127.0.0.1",
     "build": "next build --webpack",

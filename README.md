@@ -184,3 +184,7 @@ Batas yang masih disengaja: data sintetis, satu proses lokal, maksimum 10 pembel
 - Hasil seed S1–S6 tetap sesuai tabel di atas; penghematan seluruh anggota dan pelaporan kasus tidak hemat dipertahankan.
 
 Hasil tes membuktikan kasus yang diuji, bukan jaminan tanpa bug untuk seluruh input atau kesiapan transaksi produksi. Penyimpanan multi-proses, autentikasi nyata, dan validasi data UMKM lapangan tetap di luar cakupan.
+
+## Lisensi
+
+Dirilis di bawah [lisensi MIT](LICENSE). Hak cipta (c) 2026 Vassel Goleyu.
