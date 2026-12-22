@@ -27,6 +27,8 @@ import {
 import { buyerError, accepts as acceptsBound } from "@/domain/validation";
 import { parseState } from "@/domain/state";
 import { recordSample, replaceQuote } from "@/domain/workflow";
+import { CountUp } from "@/components/CountUp";
+import { Icon } from "@/components/Icon";
 import { Modal } from "@/components/Modal";
 import Image from "next/image";
 const money = (n: number) =>
@@ -55,6 +57,13 @@ const tabs = [
   "Penawaran & sampel",
   "Evaluasi",
 ];
+const tabIcons = [
+  "overview",
+  "buyers",
+  "groups",
+  "samples",
+  "evaluation",
+] as const;
 export default function Home() {
   const [buyers, setBuyers] = useState<Buyer[]>(initialBuyers),
     [config, setConfig] = useState<Config>(defaultConfig),
@@ -471,7 +480,16 @@ export default function Home() {
                         buyers.find((b) => b.id === a.buyerId)!.quantity,
                     )}
                   </td>
-                  <td className="green">{money(a.saving)}</td>
+                  <td className="green">
+                    {money(a.saving)}
+                    <span className="meter" aria-hidden="true">
+                      <i
+                        style={{
+                          width: `${Math.max(0, (a.saving / a.solo) * 100)}%`,
+                        }}
+                      />
+                    </span>
+                  </td>
                   <td>{num(a.deviation)}</td>
                 </tr>
               ))}
@@ -512,11 +530,7 @@ export default function Home() {
   return (
     <div className="shell">
       <aside>
-        <a
-          className="brand"
-          href="/app"
-          aria-label="IRISPEK — beranda aplikasi"
-        >
+        <a className="brand" href="/app" aria-label="Beranda aplikasi IRISPEK">
           <Image
             className="brand-mark"
             src="/brand/irispek-mark.png"
@@ -542,7 +556,7 @@ export default function Home() {
           </div>
         </div>
         <div className="nav-label">WORKSPACE</div>
-        <nav>
+        <nav style={{ "--tab": tab } as React.CSSProperties}>
           {tabs.map((t, i) => (
             <button
               aria-label={t}
@@ -552,8 +566,8 @@ export default function Home() {
               key={t}
               onClick={() => setTab(i)}
             >
-              <span aria-hidden="true">{["◫", "♧", "⊞", "▤", "◷"][i]}</span>
-              {t}
+              <Icon name={tabIcons[i]} />
+              <span className="nav-text">{t}</span>
               <span className="mobile-nav-label">
                 {["Ringkasan", "Pembeli", "Kelompok", "Sampel", "Evaluasi"][i]}
               </span>
@@ -562,11 +576,11 @@ export default function Home() {
           ))}
         </nav>
         <a className="about-link" href="/" title="Profil perusahaan">
-          <span aria-hidden="true">◎</span>
-          Tentang IRISPEK
+          <Icon name="info" />
+          <span className="nav-text">Tentang IRISPEK</span>
         </a>
         <div className="sidebar-note">
-          <span>◈</span>
+          <Icon name="groups" />
           <b>Kebutuhan jadi batas.</b>
           <p>Hemat bersama, tanpa mengorbankan syarat siapa pun.</p>
         </div>
@@ -602,7 +616,7 @@ export default function Home() {
           <div className="heading">
             <div className="eyebrow">PENGADAAN BERBASIS KEBUTUHAN</div>
             <div className="row">
-              <h1>
+              <h1 key={tab}>
                 {tabs[tab] === "Ringkasan"
                   ? "Beli bersama. Tetap sesuai."
                   : tabs[tab]}
@@ -621,7 +635,7 @@ export default function Home() {
             </p>
           </div>
           {message && (
-            <div role="status" className="notice">
+            <div role="status" className="notice toast">
               {message}
               <button aria-label="Tutup pesan" onClick={() => setMessage("")}>
                 ×
@@ -674,7 +688,7 @@ export default function Home() {
             >
               {scenarios.map(([id, title]) => (
                 <option key={id} value={id}>
-                  {id} — {title}
+                  {id} · {title}
                 </option>
               ))}
             </select>
@@ -682,700 +696,745 @@ export default function Home() {
               Muat ulang ↻
             </button>
           </div>
-          {tab === 0 && (
-            <>
-              <section className="hero">
-                <div>
-                  <span className="eyebrow">LEBIH COCOK, LEBIH HEMAT</span>
-                  <h2>
-                    Mulai dari batas kebutuhan.
-                    <br />
-                    Bukan dari kompromi.
-                  </h2>
-                  <p>
-                    {serving} pembeli dapat dilayani dengan seluruh batas
-                    terpenuhi.
-                    <br />
-                    Lihat kelompok yang masuk akal untuk setiap usaha.
-                  </p>
-                  <button onClick={showSuggestions}>
-                    Lihat saran kelompok <span>→</span>
-                  </button>
-                </div>
-                <div className="diagram">
-                  <div className="orbit one">
-                    Kebutuhan
-                    <br />
-                    <b>Anda</b>
-                  </div>
-                  <div className="orbit two">
-                    Kebutuhan
-                    <br />
-                    <b>Bersama</b>
-                  </div>
-                  <span className="intersection-label">✓ Cocok</span>
-                  <small>Irisan spesifikasi yang diterima</small>
-                </div>
-              </section>
-              <section className="stat-grid">
-                <Stat
-                  label="Penghematan efektif"
-                  value={money(baseline - solution.cost)}
-                  note={`${baseline ? num(((baseline - solution.cost) / baseline) * 100) : 0}% dibanding pesan sendiri`}
-                  accent
-                />
-                <Stat
-                  label="Total biaya efektif"
-                  value={money(solution.cost)}
-                  note="Termasuk koordinasi & risiko stok"
-                />
-                <Stat
-                  label="Kelebihan stok"
-                  value={`${num(totalStock)} unit`}
-                  note={`Pesan sendiri: ${num(soloStock)} unit`}
-                />
-                <Stat
-                  label="Kepatuhan batas"
-                  value={serving ? "100%" : "—"}
-                  note={`${serving}/${buyers.length} pembeli terlayani`}
-                />
-              </section>
-              <div className="section-title">
-                <h2>Kelompok yang direkomendasikan</h2>
-                <button className="text-button" onClick={showSuggestions}>
-                  Lihat semua →
-                </button>
-              </div>
-              {solution.groups.map(planCard)}
-            </>
-          )}
-          {tab === 1 && (
-            <>
-              <div className="section-title">
-                <h2>{buyers.length} pembeli, kebutuhan yang beragam</h2>
-                <span className="muted">
-                  Klik ubah untuk menyusun batas kebutuhan
-                </span>
-              </div>
-              <div className="card table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Usaha</th>
-                      <th>Zona</th>
-                      <th>Kebutuhan</th>
-                      <th>Tenggat</th>
-                      <th>Batas utama</th>
-                      <th />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {buyers.map((b, i) => (
-                      <tr key={b.id}>
-                        <td>
-                          <span className="buyer-icon">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <b>{b.name}</b>
-                        </td>
-                        <td>{b.zone}</td>
-                        <td>{num(b.quantity)} unit</td>
-                        <td>{day(b.deadline)}</td>
-                        <td>
-                          {b.bounds.bahan.choices?.join(", ")} ·{" "}
-                          {b.bounds.panjang.min ??
-                            b.bounds.panjang.choices?.[0]}{" "}
-                          cm
-                        </td>
-                        <td>
-                          <button
-                            className="text-button"
-                            onClick={() => (
-                              setFormError(""),
-                              setEditing(structuredClone(b))
-                            )}
-                          >
-                            Ubah ↗
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="muted">
-                Wajib harus terpenuhi. Fleksibel adalah pilihan atau rentang
-                yang masih diterima, dengan preferensi ideal sebagai penentu
-                deviasi.
-              </p>
-            </>
-          )}
-          {tab === 2 && (
-            <>
-              <div className="row section-title">
-                <div className="segmented">
-                  <button
-                    aria-pressed={mode === "auto"}
-                    className={mode === "auto" ? "selected" : ""}
-                    onClick={() => setMode("auto")}
-                  >
-                    Saran solver
-                  </button>
-                  <button
-                    aria-pressed={mode === "manual"}
-                    className={mode === "manual" ? "selected" : ""}
-                    onClick={() => setMode("manual")}
-                  >
-                    Pilih manual
-                  </button>
-                </div>
-                <span className="muted">
-                  Partisi optimal · maksimal 10 pembeli
-                </span>
-              </div>
-              {mode === "manual" ? (
-                <>
-                  <div className="card">
-                    <h3>Anggota kelompok</h3>
-                    <div className="checks">
-                      {buyers.map((b) => (
-                        <label key={b.id}>
-                          <input
-                            type="checkbox"
-                            checked={selected.includes(b.id)}
-                            onChange={(e) =>
-                              setSelected(
-                                e.target.checked
-                                  ? [...selected, b.id]
-                                  : selected.filter((id) => id !== b.id),
-                              )
-                            }
-                          />
-                          {b.name}
-                        </label>
-                      ))}
-                    </div>
-                    <h3>Peta irisan spesifikasi</h3>
-                    {attributes.map((a) => (
-                      <div className="overlap" key={a}>
-                        <b>{labels[a]}</b>
-                        <div className="chips">
-                          {producer.catalog[a].map((v) => (
-                            <span
-                              className={
-                                overlap.values[a].includes(v)
-                                  ? "match"
-                                  : "no-match"
-                              }
-                              key={v}
-                            >
-                              {v}
-                            </span>
-                          ))}
-                        </div>
-                        <small>
-                          {overlap.values[a].length
-                            ? "Irisan tersedia"
-                            : "Tidak ada irisan"}
-                        </small>
-                      </div>
-                    ))}
-                    <p className="muted">
-                      Hijau: diterima seluruh anggota dan tersedia di katalog.
-                      Abu-abu: di luar irisan.
+          <div className="view" key={tab + active}>
+            {tab === 0 && (
+              <>
+                <section className="hero">
+                  <div>
+                    <span className="eyebrow">LEBIH COCOK, LEBIH HEMAT</span>
+                    <h2>
+                      Mulai dari batas kebutuhan.
+                      <br />
+                      Bukan dari kompromi.
+                    </h2>
+                    <p>
+                      {serving} pembeli dapat dilayani dengan seluruh batas
+                      terpenuhi.
+                      <br />
+                      Lihat kelompok yang masuk akal untuk setiap usaha.
                     </p>
+                    <button onClick={showSuggestions}>
+                      Lihat saran kelompok <span>→</span>
+                    </button>
                   </div>
-                  {manual.plan ? (
-                    planCard(manual.plan, 0)
-                  ) : (
-                    <div className="error card">
-                      <h3>Kelompok belum layak</h3>
-                      {manual.issues.map((i, n) => (
-                        <p key={n}>
-                          {i.message}{" "}
-                          <b>
-                            {i.buyers
-                              .map(
-                                (id) => buyers.find((b) => b.id === id)?.name,
-                              )
-                              .join(", ")}
-                          </b>
-                        </p>
-                      ))}
-                      <button onClick={() => setMode("auto")}>
-                        Lihat kelompok alternatif →
-                      </button>
+                  <div className="diagram">
+                    <div className="orbit one">
+                      Kebutuhan
+                      <br />
+                      <b>Anda</b>
                     </div>
-                  )}
-                </>
-              ) : (
-                <>
-                  {solution.groups.map(planCard)}
-                  {solution.ungrouped.map((u) => (
-                    <div className="notice" key={u.buyer.id}>
-                      <b>{u.buyer.name}: pesan sendiri.</b> {u.reason}
+                    <span className="lens" aria-hidden="true" />
+                    <div className="orbit two">
+                      Kebutuhan
+                      <br />
+                      <b>Bersama</b>
                     </div>
-                  ))}
-                  {solution.unserved.map((u) => (
-                    <div className="error card" key={u.buyer.id}>
-                      <b>{u.buyer.name} tidak terlayani</b>
-                      {u.issues.map((i, n) => (
-                        <p key={n}>{i.message}</p>
-                      ))}
-                    </div>
-                  ))}
-                </>
-              )}
-              <details className="card parameters">
-                <summary>Parameter simulasi & kemampuan produsen</summary>
-                <div className="form-grid">
-                  {(
-                    [
-                      "platform",
-                      "coordination",
-                      "communication",
-                      "stockRate",
-                      "minimumSaving",
-                      "deviationWeight",
-                    ] as const
-                  ).map((k) => (
-                    <label key={k}>
-                      {
-                        {
-                          platform: "Biaya platform / kelompok",
-                          coordination: "Biaya waktu admin / kelompok",
-                          communication: "Komunikasi / anggota",
-                          stockRate: "Penalti nilai stok (rasio)",
-                          minimumSaving: "Minimum hemat / anggota",
-                          deviationWeight: "Bobot deviasi",
-                        }[k]
-                      }
-                      <input
-                        type="number"
-                        min="0"
-                        step="any"
-                        value={config[k]}
-                        onChange={(e) => {
-                          setConfig({
-                            ...config,
-                            [k]: Math.max(0, Number(e.target.value)),
-                          });
-                          invalidateQuotes();
-                        }}
-                      />
-                    </label>
-                  ))}
-                  <label>
-                    Tujuan pemilihan spesifikasi
-                    <select
-                      value={config.objective}
-                      onChange={(e) => {
-                        setConfig({
-                          ...config,
-                          objective: e.target.value as Config["objective"],
-                        });
-                        invalidateQuotes();
-                      }}
-                    >
-                      <option value="cost">Biaya minimum</option>
-                      <option value="ideal">Deviasi minimum</option>
-                    </select>
-                  </label>
-                  <label>
-                    Tanggal mulai simulasi
-                    <input
-                      type="date"
-                      required
-                      value={config.date}
-                      onChange={(e) => {
-                        if (e.target.value) {
-                          setConfig({ ...config, date: e.target.value });
-                          invalidateQuotes();
-                        }
-                      }}
-                    />
-                  </label>
-                </div>
-                <p>
-                  MOQ {producer.moq} unit per varian · setup{" "}
-                  {money(producer.setup)} · lead time {producer.leadDays} hari.
-                  Bahan premium menambah Rp1.800/unit. Harga dasar:{" "}
-                  {producer.tiers
-                    .map((t) => `${t.min}+ unit: ${money(t.price)}`)
-                    .join(" · ")}
-                  .
-                </p>
-              </details>
-            </>
-          )}
-          {tab === 3 && (
-            <>
-              <div className="stat-grid">
-                <Stat
-                  label="Penerimaan sampel"
-                  value={
-                    samples.length
-                      ? `${num((accepted / samples.length) * 100)}%`
-                      : "Belum ada"
-                  }
-                  note={`${accepted} diterima dari ${samples.length} respons lintas putaran`}
-                />
-                <Stat
-                  label="Kelompok disetujui"
-                  value={String(
-                    quotes.filter((q) => q.status === "disetujui").length,
-                  )}
-                  note="Harus disetujui semua anggota"
-                />
-              </div>
-              {!quotes.length && (
-                <div className="card empty">
-                  <h2>Uji kecocokan sebelum pengadaan.</h2>
-                  <p>
-                    Buat penawaran dari kelompok yang layak, lalu catat
-                    persetujuan sampel setiap pembeli.
-                  </p>
-                  <button onClick={showSuggestions}>Pilih kelompok →</button>
-                </div>
-              )}
-              {quotes.map((q) => (
-                <article className="card" key={q.groupKey}>
-                  <div className="row">
-                    <h3>Penawaran {q.groupKey.toUpperCase()}</h3>
-                    <span
-                      className={
-                        "badge " + (q.status === "ditolak" ? "red" : "")
-                      }
-                    >
-                      {q.status}
-                    </span>
+                    <span className="intersection-label">✓ Cocok</span>
+                    <small>Irisan spesifikasi yang diterima</small>
                   </div>
-                  <p>
-                    {money(q.plan.unitPrice)} / unit · setup{" "}
-                    {money(q.plan.setup)} · total pengadaan{" "}
-                    {money(q.plan.procurement)} · berlaku sampai{" "}
-                    {day(q.expires)}
-                  </p>
-                  {q.plan.ids.map((id) => {
-                    const s = q.samples.find((s) => s.buyerId === id);
-                    return (
-                      <div className="sample-row" key={id}>
-                        <b>{buyers.find((b) => b.id === id)?.name}</b>
-                        <span>
-                          {s?.result ?? "Menunggu sampel"}
-                          {s?.note && (
-                            <small>
-                              {s.attribute}: {s.note}
-                            </small>
-                          )}
-                        </span>
-                        <div className="row">
-                          <button
-                            className="secondary"
-                            disabled={
-                              s?.result === "ditolak" ||
-                              s?.result === "diterima" ||
-                              config.date > q.expires
-                            }
-                            onClick={() => sample(q.groupKey, id, "diterima")}
-                          >
-                            Terima
-                          </button>
-                          <button
-                            className="text-button"
-                            disabled={
-                              s?.result !== "ditolak" && config.date > q.expires
-                            }
-                            onClick={() => {
-                              setReject({ key: q.groupKey, id });
-                              setRejectAttr(s?.attribute ?? "bahan");
-                              setRejectNote(s?.note ?? "");
-                              setRevision(
-                                String(
-                                  producer.catalog[s?.attribute ?? "bahan"][0],
-                                ),
-                              );
-                              setConsent(false);
-                            }}
-                          >
-                            {s?.result === "ditolak"
-                              ? "Tinjau & hitung ulang"
-                              : "Tolak"}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {q.status === "ditolak" && (
-                    <div className="notice">
-                      Pengadaan diblokir. Tinjau alasan bersama pembeli, setujui
-                      batas baru, lalu hitung ulang; atau bubarkan kelompok.
-                      <button
-                        className="text-button"
-                        onClick={() => {
-                          setSampleHistory((h) => [...h, ...q.samples]);
-                          setQuotes(
-                            quotes.filter((x) => x.groupKey !== q.groupKey),
-                          );
-                        }}
-                      >
-                        Bubarkan
-                      </button>
-                    </div>
-                  )}
-                  {q.status === "disetujui" && (
-                    <p className="green">
-                      ✓ Semua anggota menerima sampel. Rencana siap dalam
-                      simulasi; tidak ada transaksi nyata.
-                    </p>
-                  )}
-                </article>
-              ))}
-            </>
-          )}
-          {tab === 4 && (
-            <>
-              <section className="card">
-                <span className="eyebrow">PERBANDINGAN YANG SETARA</span>
-                <div className="row">
-                  <h2>Tiga cara membeli. Satu data kebutuhan.</h2>
-                  <button className="secondary" onClick={exportCosts}>
-                    Ekspor biaya CSV ↓
+                </section>
+                <section className="stat-grid">
+                  <Stat
+                    label="Penghematan efektif"
+                    value={baseline - solution.cost}
+                    format="money"
+                    note={`${baseline ? num(((baseline - solution.cost) / baseline) * 100) : 0}% dibanding pesan sendiri`}
+                    accent
+                  />
+                  <Stat
+                    label="Total biaya efektif"
+                    value={solution.cost}
+                    format="money"
+                    note="Termasuk koordinasi & risiko stok"
+                  />
+                  <Stat
+                    label="Kelebihan stok"
+                    value={totalStock}
+                    suffix=" unit"
+                    note={`Pesan sendiri: ${num(soloStock)} unit`}
+                  />
+                  <Stat
+                    label="Kepatuhan batas"
+                    value={serving ? 100 : "Tidak ada"}
+                    suffix="%"
+                    note={`${serving}/${buyers.length} pembeli terlayani`}
+                  />
+                </section>
+                <div className="section-title">
+                  <h2>Kelompok yang direkomendasikan</h2>
+                  <button className="text-button" onClick={showSuggestions}>
+                    Lihat semua →
                   </button>
                 </div>
-                <p>
-                  Pembeli yang tidak cocok dengan spesifikasi mayoritas memesan
-                  sendiri. Seluruh biaya mereka tetap dihitung.
-                </p>
-                <div className="table-wrap">
+                {solution.groups.map(planCard)}
+              </>
+            )}
+            {tab === 1 && (
+              <>
+                <div className="section-title">
+                  <h2>{buyers.length} pembeli, kebutuhan yang beragam</h2>
+                  <span className="muted">
+                    Klik ubah untuk menyusun batas kebutuhan
+                  </span>
+                </div>
+                <div className="card table-wrap">
                   <table>
                     <thead>
                       <tr>
-                        <th>Metrik</th>
-                        <th>Pesan sendiri</th>
-                        <th>Spesifikasi mayoritas</th>
-                        <th className="green">IRISPEK</th>
+                        <th>Usaha</th>
+                        <th>Zona</th>
+                        <th>Kebutuhan</th>
+                        <th>Tenggat</th>
+                        <th>Batas utama</th>
+                        <th />
                       </tr>
                     </thead>
                     <tbody>
-                      <tr>
-                        <td>Total biaya efektif</td>
-                        <td>{money(baseline)}</td>
-                        <td>{money(major.total)}</td>
-                        <td>
-                          <b>{money(solution.cost)}</b>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>Biaya / unit kebutuhan terlayani</td>
-                        <td>
-                          {money(
-                            baseline /
-                              (solo.reduce(
-                                (s, p) =>
-                                  s +
-                                  buyers.find((b) => b.id === p.ids[0])!
-                                    .quantity,
-                                0,
-                              ) || 1),
-                          )}
-                        </td>
-                        <td>
-                          {money(
-                            major.total /
-                              (buyers
-                                .filter(
-                                  (b) => solveGroup([b], producer, config).plan,
-                                )
-                                .reduce((s, b) => s + b.quantity, 0) || 1),
-                          )}
-                        </td>
-                        <td>
-                          {money(
-                            solution.cost /
-                              (solution.groups
-                                .flatMap((p) => p.ids)
-                                .reduce(
-                                  (s, id) =>
-                                    s +
-                                    buyers.find((b) => b.id === id)!.quantity,
-                                  0,
-                                ) || 1),
-                          )}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>Kelebihan stok (unit)</td>
-                        <td>{num(soloStock)}</td>
-                        <td>
-                          {num(
-                            (major.grouped?.allocations.reduce(
-                              (s, a) => s + a.excess,
-                              0,
-                            ) ?? 0) +
-                              solo
-                                .filter((p) =>
-                                  major.excluded.some((b) => b.id === p.ids[0]),
-                                )
-                                .reduce(
-                                  (s, p) => s + p.allocations[0].excess,
-                                  0,
-                                ),
-                          )}
-                        </td>
-                        <td>{num(totalStock)}</td>
-                      </tr>
-                      <tr>
-                        <td>Penalti stok</td>
-                        <td>
-                          {money(
-                            solo.reduce(
-                              (s, p) => s + p.effective - p.procurement,
-                              0,
-                            ),
-                          )}
-                        </td>
-                        <td>
-                          {money(
-                            (major.grouped
-                              ? major.grouped.effective -
-                                major.grouped.procurement
-                              : 0) +
-                              solo
-                                .filter((p) =>
-                                  major.excluded.some((b) => b.id === p.ids[0]),
-                                )
-                                .reduce(
-                                  (s, p) => s + p.effective - p.procurement,
-                                  0,
-                                ),
-                          )}
-                        </td>
-                        <td>
-                          {money(
-                            solution.groups.reduce(
-                              (s, p) => s + p.effective - p.procurement,
-                              0,
-                            ),
-                          )}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>Pengadaan, termasuk koordinasi & platform</td>
-                        <td>
-                          {money(solo.reduce((s, p) => s + p.procurement, 0))}
-                        </td>
-                        <td>
-                          {money(
-                            (major.grouped?.procurement ?? 0) +
-                              solo
-                                .filter((p) =>
-                                  major.excluded.some((b) => b.id === p.ids[0]),
-                                )
-                                .reduce((s, p) => s + p.procurement, 0),
-                          )}
-                        </td>
-                        <td>
-                          {money(
-                            solution.groups.reduce(
-                              (s, p) => s + p.procurement,
-                              0,
-                            ),
-                          )}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>Terlayani, seluruh batas terpenuhi</td>
-                        <td>
-                          {solo.length}/{buyers.length}
-                        </td>
-                        <td>
-                          {buyers.length - major.unserved}/{buyers.length}
-                        </td>
-                        <td>
-                          {serving}/{buyers.length}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>Tidak masuk kelompok bersama</td>
-                        <td>{buyers.length}</td>
-                        <td>{major.excluded.length}</td>
-                        <td>
-                          {solution.ungrouped.length + solution.unserved.length}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>Deviasi rata-rata per pembeli terlayani</td>
-                        <td>
-                          {num(
-                            solo
-                              .flatMap((p) => p.allocations)
-                              .reduce((s, a) => s + a.deviation, 0) /
-                              (solo.length || 1),
-                          )}
-                        </td>
-                        <td>
-                          {num(
-                            [
-                              ...(major.grouped?.allocations ?? []),
-                              ...solo
-                                .filter((p) =>
-                                  major.excluded.some((b) => b.id === p.ids[0]),
-                                )
-                                .flatMap((p) => p.allocations),
-                            ].reduce((s, a) => s + a.deviation, 0) /
-                              (buyers.length - major.unserved || 1),
-                          )}
-                        </td>
-                        <td>
-                          {num(
-                            solution.groups
-                              .flatMap((p) => p.allocations)
-                              .reduce((s, a) => s + a.deviation, 0) /
-                              (serving || 1),
-                          )}
-                        </td>
-                      </tr>
+                      {buyers.map((b, i) => (
+                        <tr key={b.id}>
+                          <td>
+                            <span className="buyer-icon">
+                              {String(i + 1).padStart(2, "0")}
+                            </span>
+                            <b>{b.name}</b>
+                          </td>
+                          <td>{b.zone}</td>
+                          <td>{num(b.quantity)} unit</td>
+                          <td>{day(b.deadline)}</td>
+                          <td>
+                            {b.bounds.bahan.choices?.join(", ")} ·{" "}
+                            {b.bounds.panjang.min ??
+                              b.bounds.panjang.choices?.[0]}{" "}
+                            cm
+                          </td>
+                          <td>
+                            <button
+                              className="text-button"
+                              onClick={() => (
+                                setFormError(""),
+                                setEditing(structuredClone(b))
+                              )}
+                            >
+                              Ubah ↗
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
-                <div className="notice">
-                  {!serving
-                    ? "Tidak ada pembeli terlayani. Belum ada penghematan yang dapat dinilai."
-                    : solution.cost < baseline
-                      ? "IRISPEK lebih murah daripada pesan sendiri."
-                      : "IRISPEK tidak memberi penghematan dibanding pesan sendiri pada parameter ini."}{" "}
-                  {solution.cost < major.total
-                    ? "Lebih murah juga daripada mode mayoritas."
-                    : "Tidak lebih murah daripada mode mayoritas."}
-                </div>
-                {solution.unserved.length > 0 && (
-                  <p className="error">
-                    Sebagian pembeli tidak terlayani. Total biaya hanya mencakup
-                    yang terlayani; jangan membandingkan penghematan tanpa
-                    melihat cakupan.
-                  </p>
-                )}
                 <p className="muted">
-                  Mode mayoritas tidak menjamin rasionalitas biaya individual.
-                  Lihat biaya individual IRISPEK di kartu kelompok. Penerimaan
-                  sampel saat ini:{" "}
-                  {samples.length
-                    ? `${num((accepted / samples.length) * 100)}%`
-                    : "belum diukur"}
-                  .
+                  Wajib harus terpenuhi. Fleksibel adalah pilihan atau rentang
+                  yang masih diterima, dengan preferensi ideal sebagai penentu
+                  deviasi.
                 </p>
-              </section>
-              <section className="card">
-                <h3>Hasil seluruh skenario</h3>
-                <p>
-                  Ringkasan menggunakan seed masing-masing skenario; tabel di
-                  atas memakai data aktif yang dapat Anda ubah.
-                </p>
-                <ScenarioTable />
-              </section>
-            </>
-          )}
+              </>
+            )}
+            {tab === 2 && (
+              <>
+                <div className="row section-title">
+                  <div className="segmented" data-mode={mode}>
+                    <button
+                      aria-pressed={mode === "auto"}
+                      className={mode === "auto" ? "selected" : ""}
+                      onClick={() => setMode("auto")}
+                    >
+                      Saran solver
+                    </button>
+                    <button
+                      aria-pressed={mode === "manual"}
+                      className={mode === "manual" ? "selected" : ""}
+                      onClick={() => setMode("manual")}
+                    >
+                      Pilih manual
+                    </button>
+                  </div>
+                  <span className="muted">
+                    Partisi optimal · maksimal 10 pembeli
+                  </span>
+                </div>
+                {mode === "manual" ? (
+                  <>
+                    <div className="card">
+                      <h3>Anggota kelompok</h3>
+                      <div className="checks">
+                        {buyers.map((b) => (
+                          <label key={b.id}>
+                            <input
+                              type="checkbox"
+                              checked={selected.includes(b.id)}
+                              onChange={(e) =>
+                                setSelected(
+                                  e.target.checked
+                                    ? [...selected, b.id]
+                                    : selected.filter((id) => id !== b.id),
+                                )
+                              }
+                            />
+                            {b.name}
+                          </label>
+                        ))}
+                      </div>
+                      <h3>Peta irisan spesifikasi</h3>
+                      {attributes.map((a) => (
+                        <div className="overlap" key={a}>
+                          <b>{labels[a]}</b>
+                          <div className="chips">
+                            {producer.catalog[a].map((v) => (
+                              <span
+                                className={
+                                  overlap.values[a].includes(v)
+                                    ? "match"
+                                    : "no-match"
+                                }
+                                key={v}
+                              >
+                                {v}
+                              </span>
+                            ))}
+                          </div>
+                          <small>
+                            {overlap.values[a].length
+                              ? "Irisan tersedia"
+                              : "Tidak ada irisan"}
+                          </small>
+                        </div>
+                      ))}
+                      <p className="muted">
+                        Hijau: diterima seluruh anggota dan tersedia di katalog.
+                        Abu-abu: di luar irisan.
+                      </p>
+                    </div>
+                    {manual.plan ? (
+                      planCard(manual.plan, 0)
+                    ) : (
+                      <div className="error card">
+                        <h3>Kelompok belum layak</h3>
+                        {manual.issues.map((i, n) => (
+                          <p key={n}>
+                            {i.message}{" "}
+                            <b>
+                              {i.buyers
+                                .map(
+                                  (id) => buyers.find((b) => b.id === id)?.name,
+                                )
+                                .join(", ")}
+                            </b>
+                          </p>
+                        ))}
+                        <button onClick={() => setMode("auto")}>
+                          Lihat kelompok alternatif →
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {solution.groups.map(planCard)}
+                    {solution.ungrouped.map((u) => (
+                      <div className="notice" key={u.buyer.id}>
+                        <b>{u.buyer.name}: pesan sendiri.</b> {u.reason}
+                      </div>
+                    ))}
+                    {solution.unserved.map((u) => (
+                      <div className="error card" key={u.buyer.id}>
+                        <b>{u.buyer.name} tidak terlayani</b>
+                        {u.issues.map((i, n) => (
+                          <p key={n}>{i.message}</p>
+                        ))}
+                      </div>
+                    ))}
+                  </>
+                )}
+                <details className="card parameters">
+                  <summary>Parameter simulasi & kemampuan produsen</summary>
+                  <div className="form-grid">
+                    {(
+                      [
+                        "platform",
+                        "coordination",
+                        "communication",
+                        "stockRate",
+                        "minimumSaving",
+                        "deviationWeight",
+                      ] as const
+                    ).map((k) => (
+                      <label key={k}>
+                        {
+                          {
+                            platform: "Biaya platform / kelompok",
+                            coordination: "Biaya waktu admin / kelompok",
+                            communication: "Komunikasi / anggota",
+                            stockRate: "Penalti nilai stok (rasio)",
+                            minimumSaving: "Minimum hemat / anggota",
+                            deviationWeight: "Bobot deviasi",
+                          }[k]
+                        }
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          value={config[k]}
+                          onChange={(e) => {
+                            setConfig({
+                              ...config,
+                              [k]: Math.max(0, Number(e.target.value)),
+                            });
+                            invalidateQuotes();
+                          }}
+                        />
+                      </label>
+                    ))}
+                    <label>
+                      Tujuan pemilihan spesifikasi
+                      <select
+                        value={config.objective}
+                        onChange={(e) => {
+                          setConfig({
+                            ...config,
+                            objective: e.target.value as Config["objective"],
+                          });
+                          invalidateQuotes();
+                        }}
+                      >
+                        <option value="cost">Biaya minimum</option>
+                        <option value="ideal">Deviasi minimum</option>
+                      </select>
+                    </label>
+                    <label>
+                      Tanggal mulai simulasi
+                      <input
+                        type="date"
+                        required
+                        value={config.date}
+                        onChange={(e) => {
+                          if (e.target.value) {
+                            setConfig({ ...config, date: e.target.value });
+                            invalidateQuotes();
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                  <p>
+                    MOQ {producer.moq} unit per varian · setup{" "}
+                    {money(producer.setup)} · lead time {producer.leadDays}{" "}
+                    hari. Bahan premium menambah Rp1.800/unit. Harga dasar:{" "}
+                    {producer.tiers
+                      .map((t) => `${t.min}+ unit: ${money(t.price)}`)
+                      .join(" · ")}
+                    .
+                  </p>
+                </details>
+              </>
+            )}
+            {tab === 3 && (
+              <>
+                <div className="stat-grid">
+                  <Stat
+                    label="Penerimaan sampel"
+                    value={
+                      samples.length
+                        ? (accepted / samples.length) * 100
+                        : "Belum ada"
+                    }
+                    suffix="%"
+                    note={`${accepted} diterima dari ${samples.length} respons lintas putaran`}
+                  />
+                  <Stat
+                    label="Kelompok disetujui"
+                    value={
+                      quotes.filter((q) => q.status === "disetujui").length
+                    }
+                    note="Harus disetujui semua anggota"
+                  />
+                </div>
+                {!quotes.length && (
+                  <div className="card empty">
+                    <h2>Uji kecocokan sebelum pengadaan.</h2>
+                    <p>
+                      Buat penawaran dari kelompok yang layak, lalu catat
+                      persetujuan sampel setiap pembeli.
+                    </p>
+                    <button onClick={showSuggestions}>Pilih kelompok →</button>
+                  </div>
+                )}
+                {quotes.map((q) => (
+                  <article className="card" key={q.groupKey}>
+                    <div className="row">
+                      <h3>Penawaran {q.groupKey.toUpperCase()}</h3>
+                      <span
+                        className={
+                          "badge " + (q.status === "ditolak" ? "red" : "")
+                        }
+                      >
+                        {q.status}
+                      </span>
+                    </div>
+                    <p>
+                      {money(q.plan.unitPrice)} / unit · setup{" "}
+                      {money(q.plan.setup)} · total pengadaan{" "}
+                      {money(q.plan.procurement)} · berlaku sampai{" "}
+                      {day(q.expires)}
+                    </p>
+                    {q.plan.ids.map((id) => {
+                      const s = q.samples.find((s) => s.buyerId === id);
+                      return (
+                        <div className="sample-row" key={id}>
+                          <b>{buyers.find((b) => b.id === id)?.name}</b>
+                          <span>
+                            {s?.result ?? "Menunggu sampel"}
+                            {s?.note && (
+                              <small>
+                                {s.attribute}: {s.note}
+                              </small>
+                            )}
+                          </span>
+                          <div className="row">
+                            <button
+                              className="secondary"
+                              disabled={
+                                s?.result === "ditolak" ||
+                                s?.result === "diterima" ||
+                                config.date > q.expires
+                              }
+                              onClick={() => sample(q.groupKey, id, "diterima")}
+                            >
+                              Terima
+                            </button>
+                            <button
+                              className="text-button"
+                              disabled={
+                                s?.result !== "ditolak" &&
+                                config.date > q.expires
+                              }
+                              onClick={() => {
+                                setReject({ key: q.groupKey, id });
+                                setRejectAttr(s?.attribute ?? "bahan");
+                                setRejectNote(s?.note ?? "");
+                                setRevision(
+                                  String(
+                                    producer.catalog[
+                                      s?.attribute ?? "bahan"
+                                    ][0],
+                                  ),
+                                );
+                                setConsent(false);
+                              }}
+                            >
+                              {s?.result === "ditolak"
+                                ? "Tinjau & hitung ulang"
+                                : "Tolak"}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {q.status === "ditolak" && (
+                      <div className="notice">
+                        Pengadaan diblokir. Tinjau alasan bersama pembeli,
+                        setujui batas baru, lalu hitung ulang; atau bubarkan
+                        kelompok.
+                        <button
+                          className="text-button"
+                          onClick={() => {
+                            setSampleHistory((h) => [...h, ...q.samples]);
+                            setQuotes(
+                              quotes.filter((x) => x.groupKey !== q.groupKey),
+                            );
+                          }}
+                        >
+                          Bubarkan
+                        </button>
+                      </div>
+                    )}
+                    {q.status === "disetujui" && (
+                      <p className="green">
+                        ✓ Semua anggota menerima sampel. Rencana siap dalam
+                        simulasi; tidak ada transaksi nyata.
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </>
+            )}
+            {tab === 4 && (
+              <>
+                <section className="card">
+                  <span className="eyebrow">PERBANDINGAN YANG SETARA</span>
+                  <div className="row">
+                    <h2>Tiga cara membeli. Satu data kebutuhan.</h2>
+                    <button className="secondary" onClick={exportCosts}>
+                      Ekspor biaya CSV ↓
+                    </button>
+                  </div>
+                  <p>
+                    Pembeli yang tidak cocok dengan spesifikasi mayoritas
+                    memesan sendiri. Seluruh biaya mereka tetap dihitung.
+                  </p>
+                  <div className="compare" aria-hidden="true">
+                    {(
+                      [
+                        ["solo", "Pesan sendiri", baseline],
+                        ["major", "Spesifikasi mayoritas", major.total],
+                        ["iris", "IRISPEK", solution.cost],
+                      ] as const
+                    ).map(([tone, label, total]) => (
+                      <div className={tone} key={tone}>
+                        <span>{label}</span>
+                        <span className="compare-track">
+                          <i
+                            style={{
+                              width: `${(total / Math.max(baseline, major.total, solution.cost, 1)) * 100}%`,
+                            }}
+                          />
+                        </span>
+                        <b>
+                          <CountUp value={total} format="money" />
+                        </b>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Metrik</th>
+                          <th>Pesan sendiri</th>
+                          <th>Spesifikasi mayoritas</th>
+                          <th className="green">IRISPEK</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Total biaya efektif</td>
+                          <td>{money(baseline)}</td>
+                          <td>{money(major.total)}</td>
+                          <td>
+                            <b>{money(solution.cost)}</b>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Biaya / unit kebutuhan terlayani</td>
+                          <td>
+                            {money(
+                              baseline /
+                                (solo.reduce(
+                                  (s, p) =>
+                                    s +
+                                    buyers.find((b) => b.id === p.ids[0])!
+                                      .quantity,
+                                  0,
+                                ) || 1),
+                            )}
+                          </td>
+                          <td>
+                            {money(
+                              major.total /
+                                (buyers
+                                  .filter(
+                                    (b) =>
+                                      solveGroup([b], producer, config).plan,
+                                  )
+                                  .reduce((s, b) => s + b.quantity, 0) || 1),
+                            )}
+                          </td>
+                          <td>
+                            {money(
+                              solution.cost /
+                                (solution.groups
+                                  .flatMap((p) => p.ids)
+                                  .reduce(
+                                    (s, id) =>
+                                      s +
+                                      buyers.find((b) => b.id === id)!.quantity,
+                                    0,
+                                  ) || 1),
+                            )}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Kelebihan stok (unit)</td>
+                          <td>{num(soloStock)}</td>
+                          <td>
+                            {num(
+                              (major.grouped?.allocations.reduce(
+                                (s, a) => s + a.excess,
+                                0,
+                              ) ?? 0) +
+                                solo
+                                  .filter((p) =>
+                                    major.excluded.some(
+                                      (b) => b.id === p.ids[0],
+                                    ),
+                                  )
+                                  .reduce(
+                                    (s, p) => s + p.allocations[0].excess,
+                                    0,
+                                  ),
+                            )}
+                          </td>
+                          <td>{num(totalStock)}</td>
+                        </tr>
+                        <tr>
+                          <td>Penalti stok</td>
+                          <td>
+                            {money(
+                              solo.reduce(
+                                (s, p) => s + p.effective - p.procurement,
+                                0,
+                              ),
+                            )}
+                          </td>
+                          <td>
+                            {money(
+                              (major.grouped
+                                ? major.grouped.effective -
+                                  major.grouped.procurement
+                                : 0) +
+                                solo
+                                  .filter((p) =>
+                                    major.excluded.some(
+                                      (b) => b.id === p.ids[0],
+                                    ),
+                                  )
+                                  .reduce(
+                                    (s, p) => s + p.effective - p.procurement,
+                                    0,
+                                  ),
+                            )}
+                          </td>
+                          <td>
+                            {money(
+                              solution.groups.reduce(
+                                (s, p) => s + p.effective - p.procurement,
+                                0,
+                              ),
+                            )}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Pengadaan, termasuk koordinasi & platform</td>
+                          <td>
+                            {money(solo.reduce((s, p) => s + p.procurement, 0))}
+                          </td>
+                          <td>
+                            {money(
+                              (major.grouped?.procurement ?? 0) +
+                                solo
+                                  .filter((p) =>
+                                    major.excluded.some(
+                                      (b) => b.id === p.ids[0],
+                                    ),
+                                  )
+                                  .reduce((s, p) => s + p.procurement, 0),
+                            )}
+                          </td>
+                          <td>
+                            {money(
+                              solution.groups.reduce(
+                                (s, p) => s + p.procurement,
+                                0,
+                              ),
+                            )}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Terlayani, seluruh batas terpenuhi</td>
+                          <td>
+                            {solo.length}/{buyers.length}
+                          </td>
+                          <td>
+                            {buyers.length - major.unserved}/{buyers.length}
+                          </td>
+                          <td>
+                            {serving}/{buyers.length}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Tidak masuk kelompok bersama</td>
+                          <td>{buyers.length}</td>
+                          <td>{major.excluded.length}</td>
+                          <td>
+                            {solution.ungrouped.length +
+                              solution.unserved.length}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>Deviasi rata-rata per pembeli terlayani</td>
+                          <td>
+                            {num(
+                              solo
+                                .flatMap((p) => p.allocations)
+                                .reduce((s, a) => s + a.deviation, 0) /
+                                (solo.length || 1),
+                            )}
+                          </td>
+                          <td>
+                            {num(
+                              [
+                                ...(major.grouped?.allocations ?? []),
+                                ...solo
+                                  .filter((p) =>
+                                    major.excluded.some(
+                                      (b) => b.id === p.ids[0],
+                                    ),
+                                  )
+                                  .flatMap((p) => p.allocations),
+                              ].reduce((s, a) => s + a.deviation, 0) /
+                                (buyers.length - major.unserved || 1),
+                            )}
+                          </td>
+                          <td>
+                            {num(
+                              solution.groups
+                                .flatMap((p) => p.allocations)
+                                .reduce((s, a) => s + a.deviation, 0) /
+                                (serving || 1),
+                            )}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="notice">
+                    {!serving
+                      ? "Tidak ada pembeli terlayani. Belum ada penghematan yang dapat dinilai."
+                      : solution.cost < baseline
+                        ? "IRISPEK lebih murah daripada pesan sendiri."
+                        : "IRISPEK tidak memberi penghematan dibanding pesan sendiri pada parameter ini."}{" "}
+                    {solution.cost < major.total
+                      ? "Lebih murah juga daripada mode mayoritas."
+                      : "Tidak lebih murah daripada mode mayoritas."}
+                  </div>
+                  {solution.unserved.length > 0 && (
+                    <p className="error">
+                      Sebagian pembeli tidak terlayani. Total biaya hanya
+                      mencakup yang terlayani; jangan membandingkan penghematan
+                      tanpa melihat cakupan.
+                    </p>
+                  )}
+                  <p className="muted">
+                    Mode mayoritas tidak menjamin rasionalitas biaya individual.
+                    Lihat biaya individual IRISPEK di kartu kelompok. Penerimaan
+                    sampel saat ini:{" "}
+                    {samples.length
+                      ? `${num((accepted / samples.length) * 100)}%`
+                      : "belum diukur"}
+                    .
+                  </p>
+                </section>
+                <section className="card">
+                  <h3>Hasil seluruh skenario</h3>
+                  <p>
+                    Ringkasan menggunakan seed masing-masing skenario; tabel di
+                    atas memakai data aktif yang dapat Anda ubah.
+                  </p>
+                  <ScenarioTable />
+                </section>
+              </>
+            )}
+          </div>
           <footer>
             IRISPEK <span>Irisan spesifikasi, pengadaan bersama.</span>
             <a className="text-button" href="/">
@@ -1574,18 +1633,28 @@ export default function Home() {
 function Stat({
   label,
   value,
+  format,
+  suffix,
   note,
   accent = false,
 }: {
   label: string;
-  value: string;
+  value: number | string;
+  format?: "money";
+  suffix?: string;
   note: string;
   accent?: boolean;
 }) {
   return (
     <article className={"stat " + (accent ? "accent" : "")}>
       <small>{label}</small>
-      <strong>{value}</strong>
+      <strong>
+        {typeof value === "number" ? (
+          <CountUp value={value} format={format} suffix={suffix} />
+        ) : (
+          value
+        )}
+      </strong>
       <span>{note}</span>
     </article>
   );

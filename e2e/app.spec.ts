@@ -226,3 +226,37 @@ test("company profile links to and from the app", async ({ page }) => {
     page.getByRole("heading", { name: "Beli bersama. Tetap sesuai." }),
   ).toBeVisible();
 });
+test("profile lab recomputes the intersection and fits small screens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/");
+  const result = page.locator(".lab-result");
+  await expect(result).toContainText("Cocok: 20 cm");
+  await page.getByLabel("Dapur Bu Rini").fill("16");
+  await expect(result).toContainText("Tidak ada ukuran katalog");
+  await page.getByLabel("Dapur Bu Rini").fill("21");
+  await expect(result).toContainText("Cocok: 20 dan 22 cm");
+  for (const path of ["/", "/app"]) {
+    await page.goto(path);
+    // The loading screen fits too, so wait for the real page.
+    await expect(page.locator(".pf-hero, .stat-grid")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+});
+test("numbers settle on the solver result, at once with reduced motion", async ({
+  page,
+}) => {
+  const saving = page.locator(".stat.accent strong");
+  await expect(saving).toHaveText(/12\.635\.313/);
+  await saving.scrollIntoViewIfNeeded();
+  await expect(saving).toHaveText(/12\.635\.313/);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await page.locator(".shell").waitFor();
+  expect(await saving.textContent()).toMatch(/12\.635\.313/);
+});

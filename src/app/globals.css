@@ -93,7 +93,7 @@ p {
   color: var(--muted);
 }
 small {
-  font-size: 12px;
+  font-size: 13px;
 }
 .shell {
   display: flex;
@@ -131,18 +131,13 @@ small {
   margin-top: 7px;
   padding: 13px 16px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
   transition:
     background 0.15s,
     color 0.15s;
-}
-.about-link span {
-  font-size: 17px;
-  width: 19px;
-  text-align: center;
 }
 .about-link:hover {
   background: #fff4e9;
@@ -156,13 +151,13 @@ small {
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 12px;
+  font-size: 13px;
 }
 .workspace small {
   display: block;
   margin-top: 5px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .avatar {
   background: #e8effd;
@@ -172,7 +167,7 @@ small {
   border-radius: 6px;
 }
 .nav-label {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 1.8px;
   color: #939aab;
   margin: 0 12px 12px;
@@ -186,15 +181,11 @@ nav button {
   color: #666e82;
   text-align: left;
   padding: 13px 16px;
-  font-size: 12px;
+  font-size: 13px;
   display: flex;
   align-items: center;
   gap: 11px;
   white-space: nowrap;
-}
-nav button span {
-  font-size: 19px;
-  width: 19px;
 }
 nav button:hover {
   background: #f1f4fb;
@@ -205,7 +196,7 @@ nav button.active {
   color: var(--brand);
 }
 nav em {
-  font-size: 10px;
+  font-size: 11px;
   font-style: normal;
   margin-left: auto;
   background: #ffe8d2;
@@ -224,21 +215,21 @@ nav em {
   margin-bottom: 12px;
 }
 .sidebar-note b {
-  font-size: 12px;
+  font-size: 13px;
 }
 .sidebar-note p {
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 9px;
 }
 .producer {
-  font-size: 11px;
+  font-size: 12px;
   border-top: 1px solid var(--line);
   padding-top: 22px;
 }
 .producer small {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   margin: 8px 0 0 13px;
 }
 .online {
@@ -262,7 +253,7 @@ nav em {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   color: #838b9d;
 }
 .shell header span {
@@ -274,7 +265,7 @@ nav em {
 }
 .simulation {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   background: #eef0f6;
   padding: 7px 10px;
   border-radius: 5px;
@@ -291,7 +282,7 @@ nav em {
   margin: auto;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 1.7px;
   font-weight: 700;
   color: #757e92;
@@ -302,7 +293,7 @@ nav em {
 }
 .date {
   color: #868ea0;
-  font-size: 12px;
+  font-size: 13px;
 }
 .scenario-bar {
   border: 1px solid var(--line);
@@ -316,13 +307,13 @@ nav em {
   border-radius: var(--radius-lg);
 }
 .scenario-bar b {
-  font-size: 12px;
+  font-size: 13px;
 }
 .scenario-bar small {
   display: block;
   color: var(--muted);
   margin-top: 5px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .scenario-bar select {
   margin-left: auto;
@@ -356,7 +347,7 @@ nav em {
   margin-bottom: 26px;
 }
 .hero button {
-  font-size: 12px;
+  font-size: 13px;
   background: #fff;
   color: var(--navy);
 }
@@ -394,7 +385,7 @@ nav em {
   text-align: center;
   top: 16px;
   line-height: 1.6;
-  font-size: 12px;
+  font-size: 13px;
 }
 .orbit b {
   font-size: 14px;
@@ -438,7 +429,7 @@ nav em {
   animation: pop-in 0.4s 0.7s both;
   padding: 6px 10px;
   border-radius: 25px;
-  font-size: 11px;
+  font-size: 12px;
   box-shadow: 0 0 0 3px var(--navy);
 }
 .diagram small {
@@ -448,7 +439,7 @@ nav em {
   bottom: 4px;
   text-align: center;
   color: #9fb0d8;
-  font-size: 10px;
+  font-size: 11px;
 }
 .stat-grid {
   display: grid;
@@ -468,7 +459,7 @@ nav em {
 }
 .stat small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .stat strong {
   font-size: 25px;
@@ -477,7 +468,7 @@ nav em {
   white-space: nowrap;
 }
 .stat span {
-  font-size: 10px;
+  font-size: 11px;
   color: #838b9d;
 }
 .stat.accent {
@@ -523,7 +514,7 @@ nav em {
   color: var(--teal-ink);
   font-weight: 600;
   display: inline-block;
-  font-size: 10px;
+  font-size: 11px;
   padding: 6px 10px;
   border-radius: 5px;
   white-space: nowrap;
@@ -542,7 +533,7 @@ nav em {
   border: 1px solid #e4e6ec;
   padding: 7px 11px;
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .specs b {
@@ -558,7 +549,7 @@ nav em {
 .metrics small {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   margin-bottom: 9px;
 }
 .metrics b {
@@ -572,13 +563,13 @@ table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
 }
 th {
   font-weight: 500;
   color: #8890a2;
-  font-size: 10px;
+  font-size: 11px;
   background: #f5f6f9;
   padding: 12px 13px;
 }
@@ -593,7 +584,7 @@ tbody tr:last-child td {
   border: 1px solid #d7dbe3;
   background: white;
   color: #4e5668;
-  font-size: 12px;
+  font-size: 13px;
   padding: 10px 14px;
   transition:
     border-color 0.15s,
@@ -612,11 +603,11 @@ tbody tr:last-child td {
   background: transparent;
   color: var(--brand);
   padding: 7px 3px;
-  font-size: 12px;
+  font-size: 13px;
 }
 details {
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: #7a8296;
 }
 summary {
@@ -633,7 +624,7 @@ details p {
   padding: 14px 18px;
   border-radius: 7px;
   margin-bottom: 19px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
 }
 .notice > button {
@@ -651,7 +642,7 @@ details p {
 .segmented button {
   background: none;
   color: #798296;
-  font-size: 12px;
+  font-size: 13px;
   padding: 9px 18px;
 }
 .segmented button.selected {
@@ -660,7 +651,7 @@ details p {
   box-shadow: 0 1px 4px #0000000d;
 }
 .muted {
-  font-size: 12px;
+  font-size: 13px;
   color: #828a9c;
 }
 .checks {
@@ -673,7 +664,7 @@ details p {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .overlap {
   display: flex;
@@ -683,7 +674,7 @@ details p {
   border-bottom: 1px solid #eceef1;
 }
 .overlap > b {
-  font-size: 12px;
+  font-size: 13px;
   width: 100px;
 }
 .overlap small {
@@ -697,7 +688,7 @@ details p {
 .chips span {
   padding: 6px 14px;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .match {
   background: #dcf5ec;
@@ -727,7 +718,7 @@ details p {
   margin: 16px 0;
 }
 label {
-  font-size: 12px;
+  font-size: 13px;
   color: #5c6476;
 }
 label > input,
@@ -807,7 +798,7 @@ input[type="checkbox"] {
   border-radius: 7px;
   margin-right: 10px;
   color: #717a90;
-  font-size: 10px;
+  font-size: 11px;
 }
 .empty {
   text-align: center;
@@ -826,7 +817,7 @@ input[type="checkbox"] {
   gap: 20px;
   padding: 18px 0;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 13px;
 }
 .sample-row small {
   display: block;
@@ -865,7 +856,7 @@ fieldset {
   border-radius: 7px;
 }
 legend {
-  font-size: 12px;
+  font-size: 13px;
   padding: 0 5px;
   font-weight: 600;
 }
@@ -885,19 +876,19 @@ legend {
   margin-top: 45px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: #7f889b;
 }
 .shell footer span {
   font-weight: 400;
   color: #979eae;
-  font-size: 11px;
+  font-size: 12px;
 }
 .shell footer small {
   margin-left: auto;
   font-weight: 400;
-  font-size: 10px;
+  font-size: 11px;
 }
 @media (min-width: 1600px) {
   .content {
@@ -953,9 +944,6 @@ legend {
     justify-content: center;
     gap: 0;
   }
-  .about-link span {
-    font-size: 20px;
-  }
   .workspace,
   .nav-label,
   .sidebar-note,
@@ -968,9 +956,6 @@ legend {
   nav button {
     font-size: 0;
     justify-content: center;
-  }
-  nav button span {
-    font-size: 24px;
   }
   nav em {
     display: none;
@@ -1028,12 +1013,8 @@ legend {
     margin: 0;
     padding: 8px 12px;
     gap: 6px;
-    font-size: 12px;
+    font-size: 13px;
     border: 1px solid var(--line);
-  }
-  .about-link span {
-    font-size: 14px;
-    width: auto;
   }
   nav {
     display: flex;
@@ -1074,7 +1055,7 @@ legend {
     font-size: 28px;
   }
   .heading p {
-    font-size: 12px;
+    font-size: 13px;
   }
   .scenario-bar {
     padding: 12px;
@@ -1090,7 +1071,7 @@ legend {
     font-size: 20px;
   }
   .stat span {
-    font-size: 9px;
+    font-size: 11px;
   }
   .card {
     padding: 17px;
@@ -1130,7 +1111,7 @@ legend {
     display: none;
   }
   .shell footer small {
-    font-size: 9px;
+    font-size: 11px;
   }
 }
 .loading-screen {
@@ -1161,7 +1142,7 @@ legend {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 12px;
   color: #5c6374;
   margin: -8px 0 15px;
 }
@@ -1169,7 +1150,7 @@ legend {
   margin-left: 16px;
 }
 .save-state {
-  font-size: 11px;
+  font-size: 12px;
   color: #4e5668;
 }
 .save-state.unsaved {
@@ -1194,7 +1175,7 @@ legend {
   margin: 0;
 }
 .choice-editor > span {
-  font-size: 12px;
+  font-size: 13px;
   color: #5c6476;
   display: block;
   margin-bottom: 10px;
@@ -1222,9 +1203,6 @@ th {
 .stat span {
   color: #5e6678;
 }
-nav button[aria-current="page"] {
-  box-shadow: inset 3px 0 var(--brand);
-}
 .section-title {
   display: flex;
   align-items: center;
@@ -1238,7 +1216,7 @@ nav button[aria-current="page"] {
     padding: 12px 16px;
   }
   .save-state {
-    font-size: 10px;
+    font-size: 11px;
   }
   .shell header .simulation {
     margin: 0;
@@ -1271,7 +1249,7 @@ nav .mobile-nav-label {
   nav .mobile-nav-label {
     display: block;
     width: auto;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 500;
   }
   .metrics {
@@ -1282,11 +1260,480 @@ nav .mobile-nav-label {
   }
 }
 
+/* App polish: the circle-overlap motif from the logo drives the motion. */
+:root {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+.count,
+td,
+.metrics b {
+  font-variant-numeric: tabular-nums;
+}
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.icon {
+  flex-shrink: 0;
+}
+/* Beats the caption styles that ".stat span" and friends give plain spans. */
+strong .count,
+b .count {
+  font: inherit !important;
+  color: inherit !important;
+}
+.secondary {
+  white-space: nowrap;
+}
+.checks input {
+  margin-top: 0;
+}
+.card > p:last-child {
+  margin-bottom: 0;
+}
+@media (min-width: 901px) {
+  .sample-row {
+    display: grid;
+    grid-template-columns: 200px 1fr auto;
+  }
+}
+.shell aside {
+  width: 256px;
+  padding: 30px 16px;
+  z-index: 10;
+}
+.shell .brand {
+  padding-left: 8px;
+}
+.shell main {
+  margin-left: 256px;
+}
+.shell header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #ffffffe0;
+  backdrop-filter: blur(12px);
+}
+.shell nav {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+}
+.shell nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc((100% - 28px) / 5);
+  border-radius: var(--radius);
+  background: #e8effd;
+  box-shadow: inset 3px 0 var(--brand);
+  transform: translateY(calc(var(--tab) * (100% + 7px)));
+  transition: transform 0.38s var(--ease);
+}
+.shell nav button {
+  position: relative;
+  padding: 13px 14px;
+}
+.shell nav button.active {
+  background: none;
+}
+.shell nav button .icon,
+.about-link .icon {
+  transition: transform 0.25s var(--ease);
+}
+.shell nav button:hover .icon,
+.about-link:hover .icon {
+  transform: scale(1.12);
+}
+.about-link {
+  padding: 13px 14px;
+}
+.sidebar-note .icon {
+  color: var(--orange);
+  width: 28px;
+  height: 28px;
+  margin-bottom: 10px;
+}
+.online {
+  animation: ping 2.4s ease-out infinite;
+}
+@keyframes ping {
+  from {
+    box-shadow: 0 0 0 0 #01b78a66;
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 8px #01b78a00;
+  }
+}
+.save-state {
+  transition: color 0.2s;
+}
+
+/* Views stagger in when the tab or scenario changes. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.heading h1 {
+  animation: rise 0.45s var(--ease) backwards;
+}
+.view > * {
+  animation: rise 0.5s var(--ease) backwards;
+}
+.view > :nth-child(2) {
+  animation-delay: 0.06s;
+}
+.view > :nth-child(3) {
+  animation-delay: 0.12s;
+}
+.view > :nth-child(n + 4) {
+  animation-delay: 0.18s;
+}
+.stat {
+  animation: rise 0.5s var(--ease) backwards;
+}
+.stat:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.stat:nth-child(3) {
+  animation-delay: 0.14s;
+}
+.stat:nth-child(4) {
+  animation-delay: 0.21s;
+}
+.stat strong {
+  font-weight: 700;
+}
+/* Sticky so a save from the pinned header is always answered on screen. */
+.toast {
+  position: sticky;
+  top: 92px;
+  z-index: 15;
+  box-shadow: 0 8px 24px #0e1a3f1f;
+  animation: rise 0.35s var(--ease) backwards;
+}
+.card > p:not(:last-child),
+.error > p {
+  margin-bottom: 18px;
+}
+.overlap ~ .muted {
+  margin-top: 16px;
+}
+.table-wrap + .notice {
+  margin-top: 20px;
+}
+tbody tr {
+  transition: background-color 0.15s;
+}
+tbody tr:hover {
+  background: #f8f9fd;
+}
+
+/* App hero */
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 620px;
+  aspect-ratio: 1;
+  right: -130px;
+  top: 50%;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 58px,
+    #ffffff12 59px 60px
+  );
+  animation: ripple 9s ease-in-out infinite alternate;
+}
+@keyframes ripple {
+  to {
+    transform: scale(1.12);
+  }
+}
+/* Circle one's centre sits 50px left of this 180px box, hence the clip. */
+.lens {
+  position: absolute;
+  left: 140px;
+  top: 16px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: var(--teal);
+  clip-path: circle(90px at -50px 50%);
+  opacity: 0.55;
+  animation:
+    fade 0.5s 0.65s backwards,
+    glow 3s 1.2s ease-in-out infinite;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes glow {
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Growing bars */
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.meter {
+  display: block;
+  width: 96px;
+  height: 4px;
+  margin-top: 7px;
+  border-radius: 4px;
+  background: #e3f7f0;
+  overflow: hidden;
+}
+.meter i,
+.compare i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+  animation: grow 0.9s 0.25s var(--ease) backwards;
+  transition: width 0.5s var(--ease);
+}
+.meter i {
+  background: var(--teal);
+}
+.compare {
+  display: grid;
+  gap: 12px;
+  margin: 6px 0 26px;
+}
+.compare > div {
+  display: grid;
+  grid-template-columns: 160px 1fr 120px;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.compare b {
+  text-align: right;
+  color: var(--ink);
+}
+.compare-track {
+  height: 16px;
+  border-radius: 5px;
+  background: #f0f2f8;
+}
+.compare i {
+  background: var(--c);
+}
+.compare .solo {
+  --c: #b9c1d4;
+}
+.compare .major {
+  --c: #ffb36b;
+}
+.compare .iris {
+  --c: var(--brand);
+}
+.compare .iris b {
+  color: var(--brand);
+}
+
+/* Controls */
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 12px;
+}
+.segmented::before {
+  content: "";
+  position: absolute;
+  inset: 4px 50% 4px 4px;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 1px 4px #0e1a3f1f;
+  transition: transform 0.3s var(--ease);
+}
+.segmented[data-mode="manual"]::before {
+  transform: translateX(100%);
+}
+.segmented button {
+  position: relative;
+  color: #5c6476;
+  transition: color 0.2s;
+}
+.segmented button.selected {
+  background: none;
+  box-shadow: none;
+}
+.chips span {
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    transform 0.3s var(--ease);
+}
+.no-match {
+  color: #6f7688;
+  transform: scale(0.94);
+}
+summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 0 3px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.2s var(--ease);
+}
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+details[open] > :not(summary) {
+  animation: rise 0.3s var(--ease) backwards;
+}
+.modal-dialog[open] {
+  animation: modal-in 0.3s var(--ease);
+}
+.modal-dialog::backdrop {
+  animation: fade 0.25s;
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+@media (max-width: 1200px) {
+  .shell aside {
+    width: 232px;
+    padding: 28px 12px;
+  }
+  .shell main {
+    margin-left: 232px;
+  }
+  .shell nav em {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .shell aside {
+    width: 75px;
+    padding: 25px 10px;
+  }
+  .shell .brand {
+    padding-left: 0;
+  }
+  .shell main {
+    margin-left: 75px;
+  }
+  .shell .nav-text {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .shell aside {
+    width: 100%;
+    padding: 15px;
+  }
+  .shell main {
+    margin-left: 0;
+  }
+  .shell .about-link .nav-text {
+    display: inline;
+  }
+  .shell nav::before {
+    inset: 0 auto 0 0;
+    width: calc((100% - 8px) / 5);
+    height: auto;
+    box-shadow: inset 0 -3px var(--brand);
+    transform: translateX(calc(var(--tab) * (100% + 2px)));
+  }
+  .shell nav button {
+    padding: 9px 2px;
+  }
+  .toast {
+    top: 84px;
+  }
+  .shell .about-link {
+    padding: 6px 10px;
+  }
+  .shell .about-link .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .shell header > .row {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .shell header .simulation,
+  .shell header .save-state {
+    margin: 0;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .shell header .secondary {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .card > .row {
+    flex-wrap: wrap;
+  }
+  .compare > div {
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+  }
+  .compare-track {
+    grid-area: 2 / 1 / auto / span 2;
+    height: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .shell header .simulation {
+    display: none;
+  }
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

@@ -2,11 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { producer, scenario, scenarios } from "@/domain/seed";
 import { majority, solveGroup, solvePartition } from "@/solver";
+import { CountUp } from "@/components/CountUp";
+import { IntersectionLab } from "./IntersectionLab";
 import { Reveal } from "./Reveal";
 import "./profil.css";
 
 export const metadata = {
-  title: "Profil IRISPEK — Irisan spesifikasi untuk UMKM",
+  title: "Profil IRISPEK: Irisan spesifikasi untuk UMKM",
   description:
     "IRISPEK menyatukan pesanan kecil UMKM yang spesifikasinya beririsan, sehingga mereka bisa memesan bersama tanpa melanggar kebutuhan siapa pun.",
 };
@@ -168,6 +170,11 @@ export default function Profile() {
                   <circle className="v-core" cx="260" cy="175" r="145" />
                 </g>
               </g>
+              <g className="v-dots" aria-hidden="true">
+                <circle className="v-dot-blue" cx="260" cy="30" r="6" />
+                <circle className="v-dot-orange" cx="40" cy="305" r="6" />
+                <circle className="v-dot-teal" cx="480" cy="305" r="6" />
+              </g>
               <g className="v-chip">
                 <rect x="185" y="236" width="150" height="46" rx="23" />
                 <text x="260" y="257" textAnchor="middle">
@@ -225,7 +232,9 @@ export default function Profile() {
           <div className="pf-callout" data-reveal>
             <div>
               <small>Pesan sendiri-sendiri</small>
-              <strong>{rupiah(c.soloCost)}</strong>
+              <strong>
+                <CountUp value={c.soloCost} format="compact" />
+              </strong>
               <span>{num(c.soloExcess)} unit stok berlebih</span>
             </div>
             <div className="pf-arrow" aria-hidden="true">
@@ -233,7 +242,9 @@ export default function Profile() {
             </div>
             <div className="pf-good">
               <small>Dipesan bersama lewat IRISPEK</small>
-              <strong>{rupiah(c.plan.effective)}</strong>
+              <strong>
+                <CountUp value={c.plan.effective} format="compact" />
+              </strong>
               <span>
                 {num(c.plan.allocations.reduce((n, x) => n + x.excess, 0))} unit
                 stok berlebih · hemat {c.saving}%
@@ -277,6 +288,7 @@ export default function Profile() {
               </li>
             ))}
           </ol>
+          <IntersectionLab />
         </section>
 
         <section className="pf-section pf-promise" id="janji">
