@@ -47,6 +47,6 @@ export function createStateStore(file: string) {
   return { read, write };
 }
 export const stateStore = createStateStore(
-  process.env.BATASBELI_STATE_FILE ??
+  process.env.IRISPEK_STATE_FILE ??
     path.join(process.cwd(), "data", "state.json"),
 );

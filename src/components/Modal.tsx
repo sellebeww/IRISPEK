@@ -11,7 +11,9 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null),
     close = useRef(onClose);
-  close.current = onClose;
+  useEffect(() => {
+    close.current = onClose;
+  });
   useEffect(() => {
     const dialog = ref.current!,
       previous = document.activeElement as HTMLElement | null;

@@ -10,7 +10,8 @@
     "start": "next start --hostname 127.0.0.1",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write src tests e2e playwright.config.ts vitest.config.mts README.md package.json tsconfig.json postcss.config.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write src tests e2e playwright.config.ts vitest.config.mts next.config.ts eslint.config.mjs README.md docs/SOLVER.md package.json tsconfig.json postcss.config.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -24,6 +25,8 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
     "prettier": "^3.9.10",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.8.0",

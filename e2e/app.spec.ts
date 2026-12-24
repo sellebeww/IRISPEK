@@ -163,6 +163,24 @@ test("malformed backup rejected and keyboard dialog closes cleanly", async ({
     buffer: Buffer.from('{"buyers":[]}'),
   });
   await expect(page.getByRole("status")).toContainText("Jumlah pembeli");
+  const full = scenario("S0");
+  await page.getByLabel("Impor cadangan JSON").setInputFiles({
+    name: "eleven.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        ...full,
+        buyers: [...full.buyers, { ...full.buyers[0], id: "b11" }],
+        quotes: [],
+        sampleHistory: [],
+        active: "S0",
+      }),
+    ),
+  });
+  await expect(page.getByRole("status")).toContainText(
+    "data ini berisi 11. Solver memeriksa semua kemungkinan kelompok",
+  );
+  await expect(page.getByText("Data lokal · 10 pembeli")).toBeVisible();
   await page
     .getByRole("button", { name: "Pembeli & kebutuhan", exact: true })
     .click();
@@ -204,8 +222,16 @@ test("mobile navigation, modal and page fit viewport", async ({ page }) => {
 test("desktop visual and no client console errors", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // CSP violations arrive as console errors, not as page errors.
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.reload();
+  await page.goto("/");
+  await expect(page.locator(".lab-result")).toBeVisible();
+  const headers = (await page.goto("/app"))!.headers();
+  expect(headers["content-security-policy"]).toContain("default-src 'self'");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   await expect(
     page.getByRole("heading", { name: "Beli bersama. Tetap sesuai." }),
   ).toBeVisible();

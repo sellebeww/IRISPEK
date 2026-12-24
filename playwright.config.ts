@@ -18,7 +18,7 @@ export default defineConfig({
     url: "http://127.0.0.1:3187",
     reuseExistingServer: false,
     env: {
-      BATASBELI_STATE_FILE: path.join(os.tmpdir(), "batasbeli-e2e-state.json"),
+      IRISPEK_STATE_FILE: path.join(os.tmpdir(), "irispek-e2e-state.json"),
     },
     timeout: 120000,
   },

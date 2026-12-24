@@ -74,7 +74,7 @@ Yang perlu diketahui sebelum mencoba:
 3. Pilih Node.js 22 atau lebih baru di pengaturan proyek, lalu deploy.
 4. Buka `/` dan `/app`, lalu coba skenario S1 dan S2.
 
-Jangan arahkan `BATASBELI_STATE_FILE` ke `/tmp` pada demo publik. Berkas di sana hilang saat instance berhenti, dan karena aplikasi tidak memiliki autentikasi, data yang disimpan satu pengunjung dapat terbaca pengunjung lain di instance yang sama.
+Jangan arahkan `IRISPEK_STATE_FILE` ke `/tmp` pada demo publik. Berkas di sana hilang saat instance berhenti, dan karena aplikasi tidak memiliki autentikasi, data yang disimpan satu pengunjung dapat terbaca pengunjung lain di instance yang sama.
 
 ## Menjalankan
 
@@ -89,6 +89,7 @@ npm run dev        # http://127.0.0.1:3000
 | ------------------- | ------------------------------------------------------------ |
 | `npm test`          | Vitest: invariant solver, validasi, API, skenario S1–S6      |
 | `npm run typecheck` | TypeScript                                                   |
+| `npm run lint`      | ESLint dengan `eslint-config-next`                           |
 | `npm run test:e2e`  | 12 tes interaksi Chrome desktop/mobile (butuh Google Chrome) |
 | `npm run build`     | Build produksi                                               |
 | `npm start`         | Server produksi setelah build                                |
@@ -100,7 +101,7 @@ Klik **Simpan perubahan** untuk menyimpan pembeli, konfigurasi, penawaran, dan r
 
 Indikator **Belum disimpan** menandai perubahan aktif dan browser memperingatkan sebelum keluar. Ekspor/impor JSON menyediakan cadangan (impor memvalidasi ulang kebutuhan dan snapshot biaya, maksimum 200 KB). **Ekspor biaya CSV** pada evaluasi memuat rincian per anggota terlayani. Konflik tab diselesaikan dengan mengekspor perubahan lokal lalu memuat ulang.
 
-Tes browser membangun produksi lalu menjalankan server terisolasi di port 3187 dengan file data di direktori sementara (`BATASBELI_STATE_FILE`), sehingga `data/state.json` tidak berubah. Ubah port di `playwright.config.ts` bila bentrok.
+Tes browser membangun produksi lalu menjalankan server terisolasi di port 3187 dengan file data di direktori sementara (`IRISPEK_STATE_FILE`), sehingga `data/state.json` tidak berubah. Ubah port di `playwright.config.ts` bila bentrok.
 
 ## Struktur dan model
 
@@ -109,7 +110,8 @@ Tes browser membangun produksi lalu menjalankan server terisolasi di port 3187 d
 - `src/domain/seed.ts`: 10 pembeli, satu produsen, katalog diskret, tingkat harga, MOQ, biaya cetak dan pengiriman, serta skenario.
 - `src/solver/index.ts`: fungsi TypeScript murni, tidak mengimpor React, Next.js, filesystem, atau waktu sistem.
 - `src/app/page.tsx` + `profil.css`: company profile (`/`).
-- `src/app/app/page.tsx`: demo aplikasi (`/app`): ringkasan, kebutuhan, kelompok manual/otomatis, penawaran/sampel, evaluasi.
+- `src/app/app/page.tsx`: kerangka demo aplikasi (`/app`); satu komponen per tab di `src/app/app/_components/`, seluruh state di `useProcurement.ts`.
+- `next.config.ts`: header keamanan (CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`).
 - `src/domain/validation.ts`, `state.ts`, `workflow.ts`: validasi bersama UI/API, integritas penawaran, transisi respons sampel.
 - `src/server/storage.ts`: antrean penulisan, ETag, atomic rename, dan perlindungan file rusak.
 - `src/app/api/state/route.ts`: validasi JSON, origin, batas stream 200 KB, dan konflik versi.
@@ -121,29 +123,9 @@ Tes browser membangun produksi lalu menjalankan server terisolasi di port 3187 d
 
 Satu kategori: kemasan kertas dengan panjang, lebar, bahan, dan jumlah warna cetak. MOQ dan biaya setup berlaku per varian; dalam simulasi ini semua varian memiliki MOQ/setup sama. Alokasi dan spesifikasi disimpan di snapshot rencana penawaran. Status kelompok direpresentasikan oleh penawaran: ditawarkan, ditolak, disetujui. Kelompok yang baru disarankan belum merupakan komitmen pembelian.
 
-## Desain solver
+## Solver
 
-`solveGroup(buyers, producer, config)` mengembalikan `{plan, issues}`. `solvePartition` dapat diganti implementasinya tanpa mengubah fungsi irisan/alokasi. `intersection` menghitung nilai katalog yang memenuhi **semua** batas anggota. Untuk rentang, ini ekuivalen dengan irisan interval `[max(min), min(max)]` yang dipotong katalog diskret. Untuk pilihan, ini irisan himpunan dan katalog. Bila kosong, laporan menyebut atribut dan seluruh anggota yang membatasi nilai katalog, bukan menuduh seorang pembeli sebagai penyebab tunggal. Laporan ini bukan minimal unsatisfiable core.
-
-Semua tipe batas, termasuk fleksibel, merupakan batas penerimaan. Fleksibel berarti beberapa nilai diterima; preferensi ideal boleh berbeda dari hasil, tetapi batas penerimaannya tidak boleh dilanggar. `wajib_tepat` memakai satu pilihan; rentang inklusif. Kandidat spesifikasi dibentuk dari Cartesian product irisan. Tujuan default biaya minimum; harga dipengaruhi volume dan tambahan bahan premium; beberapa spesifikasi memiliki biaya sama dan dipilih menurut urutan katalog. Opsi deviasi memilih penyimpangan ideal tertimbang minimum di antara kandidat yang lolos rasionalitas individual. Baseline sendiri selalu memakai biaya minimum, juga ketika tujuan kelompok adalah deviasi. Perubahan tujuan tidak melemahkan pemeriksaan batas/biaya individual.
-
-Solver memeriksa seluruh subset (maksimum 1.023 pada 10 pembeli), memangkas konflik katalog, tenggat, dan biaya individual, kemudian memakai dynamic programming bitmask untuk mencari partisi dengan total biaya efektif minimum. Subset dalam recurrence selalu memuat anggota pertama tersisa agar partisi tidak dievaluasi berulang urutannya. Kompleksitas partisi O(3^n), dengan enumerasi kandidat spesifikasi tambahan; sesuai skala 10, tidak cocok untuk ratusan pembeli. Singleton adalah opsi pesan sendiri. Pembeli yang bahkan tidak dapat memesan sendiri ditandai tidak terlayani; pembeli singleton tetap terlayani tetapi tidak mendapat kelompok bersama.
-
-Tenggat dicek terhadap tanggal simulasi + lead time dalam UTC. Kalender libur, kapasitas produksi, dan variasi lead time belum dimodelkan. Mengubah tanggal awal tersedia di panel parameter.
-
-## Harga, alokasi, dan rasionalitas individual
-
-1. Kandidat jumlah produksi = maksimum(MOQ, total kebutuhan) **dan setiap ambang harga di atasnya**. Solver memilih kandidat dengan biaya efektif terbaik, termasuk penalti tambahan stok. Misalnya kebutuhan sendiri 1.900 unit dapat lebih murah jika memesan 2.000, tetapi tidak ketika risiko stok terlalu tinggi. Baseline sendiri dan mode mayoritas memakai kebijakan jumlah yang sama. Tingkat harga memakai **jumlah produksi**, bukan hanya kebutuhan. Bahan premium menambahkan Rp1.800/unit (`materialSurcharge` pada produsen).
-2. Unit produksi dialokasikan proporsional kebutuhan, dibulatkan ke bawah, lalu sisa unit dibagikan dengan metode largest remainder. Total unit selalu konservatif; tidak ada stok pecahan.
-3. Pembeli membayar unit alokasinya × harga satuan. Setup, platform, dan koordinasi dibagi menurut proporsi kebutuhan. Cetak desain dibebankan per pembeli; kirim per pembeli sesuai zona. Tidak diasumsikan ada diskon pengiriman gabungan.
-4. Koordinasi = biaya waktu admin per kelompok + biaya komunikasi per anggota. Singleton tidak memiliki koordinasi/platform kelompok.
-5. Penalti stok = unit berlebih × harga satuan × `stockRate`. Ini biaya tambahan simpan/risiko kedaluwarsa, **bukan** biaya pembelian stok kedua kalinya.
-6. Biaya efektif = pengadaan + penalti stok. Biaya per unit efektif dibagi kebutuhan asli pembeli, bukan jumlah yang dipaksa dibeli akibat MOQ.
-7. Setiap calon kelompok ditolak bila biaya efektif seorang anggota lebih besar daripada biaya sendiri terbaik atau tidak mencapai `minimumSaving`. Anggota tersebut dapat kembali terpilih di kelompok lain atau singleton. Default ambang 0 mengizinkan biaya sama sesuai syarat `<=`; setel ambang positif, misalnya Rp1, untuk penghematan ketat per anggota. Tidak ada subsidi silang.
-
-Perhitungan internal mempertahankan pecahan Rupiah; UI membulatkan hanya untuk tampilan sehingga penjumlahan angka tampilan dapat berselisih beberapa Rupiah. Tidak ada pembulatan pembayaran karena ini simulasi.
-
-Skor deviasi numerik = selisih absolut terhadap ideal / maksimum(1, lebar rentang), dikalikan bobot atribut. Atribut kategori/pilihan bernilai 0 bila ideal terpenuhi dan 1 bila berbeda (untuk pilihan numerik tanpa rentang, selisih dinormalisasi 1). Bobot global dipakai pada tujuan ideal. Deviasi tidak dapat membeli pelanggaran batas.
+Solver memeriksa seluruh kombinasi kelompok, jadi waktu hitungnya eksponensial dan dibatasi 10 pembeli. Impor data berisi lebih dari 10 pembeli ditolak dengan penjelasan. Desain, rumus harga, alokasi, dan rasionalitas individual ada di [docs/SOLVER.md](docs/SOLVER.md).
 
 ## Alur UI dan skenario siap-jalan
 

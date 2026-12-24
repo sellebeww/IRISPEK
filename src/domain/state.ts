@@ -65,10 +65,12 @@ function canonical(x: unknown): string {
 export function parseState(input: unknown): AppState {
   requireThat(object(input), "Format data tidak valid.");
   requireThat(
-    Array.isArray(input.buyers) &&
-      input.buyers.length >= 1 &&
-      input.buyers.length <= 10,
+    Array.isArray(input.buyers) && input.buyers.length >= 1,
     "Jumlah pembeli harus 1–10.",
+  );
+  requireThat(
+    input.buyers.length <= 10,
+    `Jumlah pembeli harus 1–10, sedangkan data ini berisi ${input.buyers.length}. Solver memeriksa semua kemungkinan kelompok, jadi waktu hitungnya melonjak setiap pembeli bertambah. Kurangi pembeli lalu coba lagi.`,
   );
   const buyers = input.buyers as Buyer[];
   for (const b of buyers) {
